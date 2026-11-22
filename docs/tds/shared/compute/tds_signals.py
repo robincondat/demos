@@ -204,6 +204,8 @@ def _equation(signal, times, previous, sample_period, cache):
                 x = np.asarray(args[0])
                 # Impulsion unitaire : hauteur 1, indépendante de fe.
                 return np.where((x >= -sample_period / 2) & (x < sample_period / 2), 1.0, 0.0)
+            if name in {"triangle", "tri"} and len(args) == 1:
+                return np.maximum(1.0 - np.abs(np.asarray(args[0])), 0.0)
             raise ValueError(f"Fonction ou arguments invalides : {name}")
         raise ValueError("Équation invalide")
 

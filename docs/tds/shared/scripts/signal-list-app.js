@@ -103,7 +103,7 @@ export function createSignalListApp({
     );
   }
   function payload() {
-    return { signals, ...extraPayload() };
+    return { signals, ...extraPayload(signals) };
   }
   function clearSignalResults() {
     lastResult = null;

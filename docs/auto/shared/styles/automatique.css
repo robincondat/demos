@@ -1,0 +1,13 @@
+@import url("../../../tds/shared/styles/tds-platform.css?v=20261106-tds3");
+:root {
+  --color-primary: #c93f55;
+  --signal-green: #c93f55;
+}
+course-header.course-header {
+  --header-background: #c93f55;
+  --header-border: #ae3045;
+  box-shadow: 0 4px 16px #c93f552b;
+}
+course-header .course-identity span {
+  color: #fff0f3;
+}

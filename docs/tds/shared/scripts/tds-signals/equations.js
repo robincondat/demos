@@ -23,6 +23,8 @@ export const FUNCTIONS = {
   dirac: [1, 1],
   rect: [1, 3],
   porte: [1, 3],
+  triangle: [1, 1],
+  tri: [1, 1],
   step: [1, 1],
   echelon: [1, 1],
   u: [1, 1],
@@ -251,11 +253,11 @@ export function parseEquation(text, previous = [], parser = globalThis.math, con
           "\\": "\\backslash ",
           "{": "\\{",
           "}": "\\}",
-          "$": "\\$",
+          $: "\\$",
           "&": "\\&",
           "#": "\\#",
           "%": "\\%",
-          "_": "\\_",
+          _: "\\_",
           "^": "\\textasciicircum{}",
           "~": "\\textasciitilde{}",
         })[character],
@@ -278,7 +280,7 @@ export function parseEquation(text, previous = [], parser = globalThis.math, con
   });
   return {
     tree,
-    latex,
+    latex: symbolicLatex(latex),
     variables: [...variables],
     references: [...references],
     expression: text.trim(),
@@ -370,7 +372,25 @@ export function parsePeriod(text, parser = globalThis.math) {
   return parsed;
 }
 
+export function symbolicLatex(latex) {
+  const symbols = {
+    echelon: "\\Gamma",
+    step: "\\Gamma",
+    u: "\\Gamma",
+    dirac: "\\delta",
+    porte: "\\Pi",
+    rect: "\\Pi",
+    triangle: "\\Lambda",
+    tri: "\\Lambda",
+  };
+  return latex.replace(
+    /\\(?:mathrm|operatorname)\{([^{}]+)\}(?=\s*(?:\\left\s*)?\()/g,
+    (match, name) => symbols[functionName(name)] || match,
+  );
+}
+
 export function renderFormula(element, latex) {
+  latex = symbolicLatex(latex);
   // Neutralise aussi les couleurs des formules déjà enregistrées en mémoire.
   latex = latex.replace(/\\textcolor\{#[0-9a-f]{6}\}/gi, "");
   if (globalThis.katex?.render)

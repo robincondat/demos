@@ -38,7 +38,7 @@ export function expressionTokens(text, previous = []) {
 
 // Le champ natif conserve le clavier, la sélection et le presse-papiers.
 // Une couche non interactive superposée n'en affiche que les couleurs.
-export function colorizeInput(input, previous) {
+export function colorizeInput(input, previous, tokenize = expressionTokens) {
   const wrapper = document.createElement("div"),
     layer = document.createElement("pre");
   wrapper.className = `math-input${input.tagName === "TEXTAREA" ? " multiline" : ""}`;
@@ -59,7 +59,7 @@ export function colorizeInput(input, previous) {
   }
   function refresh() {
     layer.replaceChildren(
-      ...expressionTokens(input.value, previous()).map((token) => {
+      ...tokenize(input.value, previous()).map((token) => {
         if (token.type === "space") return document.createTextNode(token.text);
         const span = document.createElement("span");
         span.className = `syntax-${token.type}`;

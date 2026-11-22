@@ -19,6 +19,7 @@ tds/
   correlation/
   signaux/              # Création et superposition temporelle sans FFT
   filtrage/             # Filtres idéaux par masque RFFT/IRFFT
+  numerisation/         # Ré-échantillonnage et quantification, comparaison avant/après
 tim/
   shared/
     compute/            # Modèle des images scientifiques et adaptations de buffers
@@ -31,10 +32,76 @@ tim/
   histogrammes/
   resolution/           # Échantillonnage spatial et réduction des niveaux/couleurs
   coins/                # Harris, Shi-Tomasi, étapes et affinage subpixel
+  medical/              # Galerie de coupes NIfTI, fenêtrage et segmentation du TP
+
+auto/
+  shared/
+    compute/            # Fonctions de transfert rationnelles et réponses continues
+    scripts/            # Définitions, éditeurs, analyse et curseurs de mesure
+    styles/             # Thème rouge, présentation commune avec les courbes TDS
+    tests/              # Vérifications analytiques des réponses temporelles
+  premier-ordre/        # H(s), entrées indicielle, impulsionnelle et personnalisée
 ```
 
 Un composant reste au niveau le plus proche de ses utilisateurs. Un nouveau
 composant spécifique n'est partagé que lorsqu'un besoin commun concret apparaît.
+La saisie de H(s) possède sa fenêtre dédiée ; x(t) utilise l’éditeur complet
+TDS (cas, périodicité, catalogue et coloration), enrichi des raccourcis de
+réponse indicielle et impulsionnelle. La coloration accepte un analyseur de
+jetons spécifique pour distinguer la variable de Laplace s des paramètres.
+Les courbes et le runtime scientifique sont également communs à TDS.
+Dans Auto, `definitions.js` analyse H(s) et identifie les entrées standard ;
+`transfer-editor.js` et `input-editor.js` isolent les brouillons des éditeurs
+de l'état validé. `analysis-view.js` affiche les pôles et performances.
+`reading-tools.js` gère les curseurs, avec ses styles dans `cursors.css`.
+`system-diagram.js` dessine le schéma-blocs en SVG (connexions, sommateur,
+retour unitaire). Les équations restent des éléments HTML/KaTeX intégrés
+au SVG ; sur petit écran, seul le schéma peut défiler horizontalement.
+`sidebar.js` permet d'ouvrir indépendamment les sections de paramètres et ajuste les
+formules à la largeur disponible, y compris après ouverture ou redimensionnement.
+`frequency-view.js` affiche Bode (gain en dB et phase en degrés, pulsations
+logarithmiques en rad/s) et Black. Ces vues utilisent les échantillons de
+`control.frequency_response`, calculés dès que H(s) est défini, indépendamment
+de x(t). Les deux tracés de Bode partagent navigation et repère de survol.
+Le tracé de Black conserve l'ordre des pulsations, même si la phase n'est pas
+monotone ; le survol cherche le point le plus proche dans le plan du diagramme.
+Le fichier de plateforme `app.js` coordonne l'état, les demandes de calcul
+et les vues ; les éditeurs notifient leurs validations par callbacks.
+Le correcteur C(s) est facultatif et absent au chargement comme après une
+réinitialisation. Son éditeur réutilise celui de H(s), avec des préréglages P,
+I, PI, avance de phase et PID à dérivée filtrée (`correctors.js`). Les paramètres
+de H et C restent indépendants. Si C est défini, le moteur renvoie les résultats
+sans correction et un résultat `corrected` pour C(s)H(s), bouclé ensuite si BF
+est sélectionné. Les cases de comparaison filtrent les vues sans recalcul.
+Les couleurs de configuration sont communes au temporel, à Bode, Black et aux
+pôles ; les performances présentent une colonne par configuration visible.
+`saved-settings.js` mémorise des copies indépendantes des expressions et paramètres
+de H et C, avec nom, couleur et visibilité. Ces copies restent en mémoire pendant
+la session et sont effacées par la réinitialisation. Elles partagent x(t), la
+durée, l'échantillonnage et le bouclage courants. Le moteur renvoie leurs analyses
+et réponses dans `saved`, avec une erreur isolée si un réglage échoue. Le rappel
+d'une copie restaure H et C sans modifier l'entrée ni le bouclage.
+Le calcul des systèmes reste dans `auto/shared/compute/responses.py` :
+le champ `loop` sélectionne H(s) (`open`, valeur par défaut) ou son retour
+unitaire négatif H(s)/(1+H(s)) (`closed`, via `control.feedback`). Toutes les
+analyses et réponses portent sur le système sélectionné ; le schéma et la
+formule indiquent le bouclage affiché. La saisie H(s) reste celle du procédé.
+Le menu choisit uniquement la vue, dont le schéma-blocs. La sélection BO/BF
+se trouve dans la barre commune en haut de la zone principale, avec la boucle
+ouverte par défaut. Toutes les vues, Black compris,
+suivent ce choix. Un changement de bouclage invalide le calcul précédent et
+actualise le schéma ; un changement de vue réutilise les résultats disponibles.
+expressions rationnelles analysées par AST, puis `control.tf`, `step_response`,
+`impulse_response` et `forced_response`, à état initial nul. Le worker Auto
+charge `control==0.10.2` via micropip et ses dépendances NumPy/SciPy/Matplotlib
+via Pyodide. Aucun tracé Matplotlib n’est utilisé : les courbes restent en Canvas.
+Ces dépendances supplémentaires ne sont pas chargées par les workers TDS.
+Les outils de lecture temporelle Auto sont dans `auto/shared/scripts/reading-tools.js`.
+Les curseurs de mesure sont ajoutés à la demande depuis l’en-tête : temps ou amplitude de x(t)/y(t). Les intersections sont interpolées sur les échantillons originaux et les guides restent visibles lors du zoom. Le survol conserve uniquement le repère vertical habituel.
+L’analyse de H(s) calcule ses pôles et les performances via `step_info`, avec
+un seuil de stabilisation de 5 % et une montée de 10 à 90 %, indépendamment
+de l’entrée x(t). Les systèmes non asymptotiquement stables n’affichent pas
+de performances indicielles ; le plan des pôles reste disponible.
 Les dossiers `tests/` ou `components/` d'une matière peuvent être ajoutés au besoin.
 
 ## Dépendances
@@ -107,6 +174,13 @@ buffers, après libération des matrices OpenCV. `corner-refinement.js` impléme
 l'affinage par orthogonalité des gradients, absent du build OpenCV.js utilisé.
 
 ## Lancement local
+
+`tim/medical/` utilise `nifti.js` (NIfTI-1 2D, gzip, calibration des intensités)
+et `medical.js` (fenêtrage, contours pulmonaires et masque des vaisseaux).
+Les calculs conservent les intensités du scan ; l’affichage et ses superpositions
+restent indépendants. Les paramètres sont communs à la galerie, avec calcul à la
+demande et un résultat en cache par coupe. Les espacements sans unité peuvent
+être interprétés en mm pour les données du TP, via une option explicite.
 
 Depuis `docs/`, servir les fichiers en HTTP, puis ouvrir la plateforme souhaitée :
 

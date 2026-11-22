@@ -1,7 +1,7 @@
 # Conventions des plateformes TDS
 
 Les plateformes sont accessibles dans `signaux/`, `fourier/`, `convolution/`,
-`correlation/` et `filtrage/`. Le lancement local, les tests et la mise à jour des
+`correlation/`, `filtrage/` et `numerisation/`. Le lancement local, les tests et la mise à jour des
 assets sont décrits dans [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Signaux et WAV
@@ -28,6 +28,38 @@ La FFT est bilatérale et centrée. La RFFT ne conserve que les fréquences posi
 et la fréquence nulle. Les amplitudes sont divisées par le nombre N d'échantillons.
 Pour la RFFT, elles sont ensuite doublées, sauf à 0 Hz et à Nyquist (`fe/2`) lorsque
 N est pair. La résolution fréquentielle vaut `fe/N` et les phases sont en radians.
+
+## Numérisation
+
+Les traitements sont indépendants et désactivés au chargement. Lorsqu'ils sont
+combinés, le ré-échantillonnage précède la quantification. Le filtre anti-repliement
+est coché par défaut. Désactivé, l'équation est évaluée directement aux instants
+cibles ; pour un WAV, les échantillons sont interpolés sans filtrage préalable.
+Activé, le ré-échantillonnage FFT utilise `scipy.signal.resample` et son
+hypothèse de prolongement périodique. La durée représentée est N/fe ; le nombre
+cible est arrondi à l'entier le plus proche et la fréquence effective affichée
+est N_cible/(N/fe). La coupure affichée vaut min(fe_initiale, fe_effective)/2.
+La zone Après reste vide si aucun traitement n'est activé.
+Les deux menus sont repliés au chargement et après réinitialisation. Lors d'un
+ré-échantillonnage, chaque vue fréquentielle conserve sa propre plage de Nyquist,
+avec une navigation indépendante. Seules les deux vues temporelles ont une
+navigation et un repère de survol synchronisés, sans option à activer. Une réduction colore uniquement
+la bande conservée sur la figure Avant ; une augmentation colore uniquement
+les bandes ajoutées sur la figure Après.
+
+La quantification reprend le TDM8 : Δ=(xmax−xmin)/(2^B−1), arrondi NumPy puis
+saturation des codes dans [0,2^B−1]. Les figures montrent les amplitudes
+déquantifiées xmin+code×Δ, et les spectres FFT bilatéraux normalisés par N.
+Les champs min/max sont préremplis à partir de S1 avant les traitements,
+puis restent modifiables. Une modification de l'équation, de ses paramètres ou du
+ré-échantillonnage renouvelle ces valeurs par défaut ; changer le nombre de bits
+ou la visualisation conserve les bornes saisies.
+Pour un signal constant, la restitution reste constante. Le rapport S/B compare
+l'entrée à la sortie ramenée par FFT au nombre initial d'échantillons si nécessaire.
+Il est affiché dans l'en-tête Après dès qu'un traitement est actif et suit
+10 log10(Σ original² / Σ(original−reconstruit)²), sans recentrage ni normalisation.
+Une reconstruction exacte donne +∞ ; deux signaux nuls donnent un rapport
+indéfini, et un original nul avec une erreur non nulle donne −∞.
 
 ## Convolution et corrélation
 

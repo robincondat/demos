@@ -1,6 +1,6 @@
 // Classic-worker runtime shared by TDS platforms. Entry points supply only URLs
 // and the scientific modules required by their Python adapter.
-function createScientificWorker({ sharedURL, engineURL, modules }) {
+function createScientificWorker({ sharedURL, engineURL, modules, moduleVersion = "20261106-tds3", packages = ["numpy", "scipy"], pipPackages = [] }) {
   const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 
   async function readSource(url) {
@@ -12,13 +12,17 @@ function createScientificWorker({ sharedURL, engineURL, modules }) {
   async function initialize() {
     importScripts(`${PYODIDE_URL}pyodide.js`);
     const pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
-    await pyodide.loadPackage(["numpy", "scipy"]);
+    await pyodide.loadPackage(packages);
+    if (pipPackages.length) {
+      await pyodide.loadPackage("micropip");
+      await pyodide.runPythonAsync(`import micropip\nawait micropip.install(${JSON.stringify(pipPackages)}, deps=False)`);
+    }
     pyodide.runPython(
       await readSource(new URL("scripts/tds_wav.py?v=20261106-tds3", sharedURL).href),
     );
     for (const name of modules) {
       const code = await readSource(
-        new URL(`compute/${name}.py?v=20261106-tds3`, sharedURL).href,
+        new URL(`compute/${name}.py?v=${moduleVersion}`, sharedURL).href,
       );
       pyodide.runPython(`import sys, types
 _module = types.ModuleType(${JSON.stringify(name)})

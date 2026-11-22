@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Automatique — Systèmes du premier ordre</title>
+    <link rel="icon" type="image/svg+xml" href="../../shared/favicon.svg" />
+    <link rel="stylesheet" href="../../shared/styles/base.css" />
+    <link rel="stylesheet" href="../../shared/styles/theme.css" />
+    <link rel="stylesheet" href="../../shared/styles/course-header.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <link rel="stylesheet" href="./styles/premier-ordre.css?v=20261117-settings" />
+  </head>
+  <body>
+    <course-header
+      page-title="Systèmes du premier ordre"
+      course-code="AUTO"
+      course-name="Automatique"
+      instructor="Robin Condat"
+    ></course-header>
+    <main>
+      <div class="signal-layout">
+        <div class="charts-workspace">
+          <article class="chart-panel">
+            <div class="workspace-toolbar">
+              <div class="comparison-switch" aria-label="Configurations affichées">
+                <label>
+                  <input type="checkbox" id="showOriginal" checked />
+                  Sans correction
+                </label>
+                <label>
+                  <input type="checkbox" id="showCorrected" disabled />
+                  Avec correction
+                </label>
+              </div>
+              <button
+                id="savedSettingsButton"
+                class="secondary-button"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="savedSettingsDialog"
+              >
+                Réglages
+              </button>
+              <div class="loop-switch" role="group" aria-label="Bouclage">
+                <button type="button" data-loop="open" aria-pressed="true">Boucle ouverte</button>
+                <button type="button" data-loop="closed" aria-pressed="false">Boucle fermée</button>
+              </div>
+              <select id="chartView" aria-label="Vue du graphique">
+                <option value="diagram">Schéma du système</option>
+                <option value="time" selected>Réponse temporelle</option>
+                <option value="poles">Pôles du système</option>
+                <option value="bode">Bode</option>
+                <option value="black">Black</option>
+                <option value="performance">Performances</option>
+              </select>
+            </div>
+            <div class="chart-heading">
+              <h2 id="diagramTitle" hidden>Schéma du système</h2>
+              <h2 id="responseTitle">Réponse temporelle</h2>
+              <h2 id="polesTitle" hidden>Pôles du système</h2>
+              <h2 id="bodeTitle" hidden>Diagrammes de Bode</h2>
+              <h2 id="blackTitle" hidden>Lieu de Black</h2>
+              <h2 id="performanceTitle" hidden>Performances indicielles</h2>
+              <div class="chart-actions">
+                <div class="curve-visibility" aria-label="Courbes affichées">
+                  <label>
+                    <input id="showInput" type="checkbox" checked />
+                    <i class="input-dot" aria-hidden="true"></i>
+                    <span>x(t)</span>
+                  </label>
+                  <label>
+                    <input id="showOutput" type="checkbox" checked />
+                    <i class="output-dot" aria-hidden="true"></i>
+                    <span>y(t)</span>
+                  </label>
+                </div>
+                <button
+                  id="addCursor"
+                  class="secondary-button"
+                  disabled
+                  aria-haspopup="dialog"
+                  aria-controls="cursorDialog"
+                >
+                  Curseurs
+                </button>
+              </div>
+            </div>
+            <section id="diagramStage" class="diagram-stage" hidden aria-labelledby="diagramTitle">
+              <div class="system-diagram" aria-label="Système étudié"></div>
+              <div id="analyzedTransfer" class="analyzed-transfer"></div>
+            </section>
+            <div class="chart-stage" id="timeStage">
+              <canvas id="timeChart"></canvas>
+              <div id="timeEmpty" class="chart-empty">Définissez H(s) et x(t) pour commencer</div>
+              <output id="timeTooltip" class="chart-tooltip" hidden></output>
+            </div>
+            <div class="chart-stage" id="polesStage" hidden>
+              <canvas id="polesChart"></canvas>
+              <div class="chart-empty" id="polesEmpty">Définissez H(s)</div>
+              <output class="chart-tooltip" id="polesTooltip" hidden></output>
+            </div>
+            <div class="chart-stage bode-stage" id="gainStage" hidden>
+              <canvas id="gainChart"></canvas>
+              <div id="gainEmpty" class="chart-empty">Définissez H(s)</div>
+              <output id="gainTooltip" class="chart-tooltip" hidden></output>
+            </div>
+            <div class="chart-stage bode-stage" id="phaseStage" hidden>
+              <canvas id="phaseChart"></canvas>
+              <div id="phaseEmpty" class="chart-empty">Définissez H(s)</div>
+              <output id="phaseTooltip" class="chart-tooltip" hidden></output>
+            </div>
+            <div class="chart-stage" id="blackStage" hidden>
+              <canvas id="blackChart"></canvas>
+              <div id="blackEmpty" class="chart-empty">Définissez H(s)</div>
+              <output id="blackTooltip" class="chart-tooltip" hidden></output>
+            </div>
+            <div id="poleValues" class="pole-values" hidden></div>
+            <section
+              id="performanceStage"
+              class="performance-panel"
+              hidden
+              aria-labelledby="performanceTitle"
+            >
+              <div id="performanceValues"></div>
+              <p id="performanceMessage" class="parameter-note">Définissez H(s)</p>
+            </section>
+          </article>
+          <dialog id="cursorDialog" aria-labelledby="cursorDialogTitle">
+            <form id="cursorForm">
+              <h2 id="cursorDialogTitle">Gestion des curseurs</h2>
+              <section class="cursor-section" aria-labelledby="definedCursorsTitle">
+                <h3 id="definedCursorsTitle">Curseurs définis</h3>
+                <p id="cursorEmpty" class="parameter-note">Aucun curseur pour le moment.</p>
+                <div id="cursorList" aria-live="polite"></div>
+              </section>
+              <section class="cursor-section cursor-addition" aria-labelledby="addCursorTitle">
+                <h3 id="addCursorTitle">Ajouter un curseur</h3>
+                <div class="measurement-times cursor-add-fields">
+                  <select id="cursorAxis" aria-label="Coordonnée">
+                    <option value="time">t =</option>
+                    <option value="input">x(t) =</option>
+                    <option value="output">y(t) =</option>
+                  </select>
+                  <input
+                    id="cursorValue"
+                    type="number"
+                    step="any"
+                    value="0"
+                    required
+                    aria-label="Valeur du curseur"
+                  />
+                  <button type="submit" class="secondary-button">Ajouter</button>
+                </div>
+              </section>
+              <div class="cursor-footer">
+                <button type="button" id="cancelCursor" class="secondary-button">Fermer</button>
+              </div>
+            </form>
+          </dialog>
+          <p id="responseNote" class="parameter-note"></p>
+        </div>
+        <aside class="signal-workbench">
+          <details class="workbench-section" id="parameterSection1" open>
+            <summary>Fonction de transfert H(s)</summary>
+            <div class="workbench-content">
+              <button id="editTransfer" class="secondary-button equation-button">
+                Saisir la fonction de transfert
+              </button>
+              <div id="sidebarTransfer" class="saved-formula"></div>
+              <div id="transferParameters" class="two-fields"></div>
+            </div>
+          </details>
+          <details class="workbench-section" id="parameterSection2">
+            <summary>Correcteur C(s)</summary>
+            <div class="workbench-content">
+              <button id="editCorrector" class="secondary-button equation-button">
+                Définir le correcteur
+              </button>
+              <div id="sidebarCorrector" class="saved-formula"></div>
+              <div id="correctorParameters" class="two-fields"></div>
+              <button id="removeCorrector" class="secondary-button equation-button" hidden>
+                Supprimer le correcteur
+              </button>
+            </div>
+          </details>
+          <details class="workbench-section" id="parameterSection3">
+            <summary>Entrée x(t)</summary>
+            <div class="workbench-content">
+              <button id="editInput" class="secondary-button equation-button">
+                Saisir l’équation du signal
+              </button>
+              <div id="inputPreview" class="saved-formula"></div>
+              <div id="inputParameters" class="two-fields"></div>
+              <div class="two-fields">
+                <label>
+                  Durée (s)
+                  <input id="duration" type="number" value="10" min="0.001" step="1" />
+                </label>
+                <label>
+                  Échantillonnage (Hz)
+                  <input id="sampleRate" type="number" value="200" min="0.001" step="10" />
+                </label>
+              </div>
+            </div>
+          </details>
+          <p id="signalError" class="validation" role="alert"></p>
+          <button id="resetButton" class="secondary-button reset-button">Réinitialiser</button>
+        </aside>
+      </div>
+    </main>
+    <dialog id="savedSettingsDialog" class="settings-dialog" aria-labelledby="savedSettingsTitle">
+      <form id="savedSettingsForm">
+        <h2 id="savedSettingsTitle">Comparer des réglages</h2>
+        <section class="cursor-section">
+          <h3>Réglages mémorisés</h3>
+          <p id="savedSettingsEmpty" class="parameter-note">Aucun réglage mémorisé.</p>
+          <div id="savedSettingsList"></div>
+        </section>
+        <section class="cursor-section cursor-addition">
+          <h3>Mémoriser le réglage courant</h3>
+          <label for="savedSettingsName">Nom</label>
+          <input id="savedSettingsName" type="text" maxlength="60" required />
+          <label for="savedSettingsKind">Configuration</label>
+          <select id="savedSettingsKind">
+            <option value="original">Sans correction</option>
+            <option value="corrected">Avec correction</option>
+          </select>
+          <p id="savedSettingsError" class="validation" role="alert"></p>
+          <button type="submit" class="secondary-button">Mémoriser</button>
+        </section>
+        <div class="cursor-footer">
+          <button id="closeSavedSettings" type="button" class="secondary-button">Fermer</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="transferDialog" aria-labelledby="transferTitle">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2 id="transferTitle">Fonction de transfert H(s)</h2>
+          <button aria-label="Fermer" class="secondary-button" value="cancel">×</button>
+        </div>
+        <div class="dialog-shortcuts">
+          <button id="firstOrderShortcut" type="button" class="secondary-button">
+            Système du premier ordre
+          </button>
+          <button id="secondOrderShortcut" type="button" class="secondary-button">
+            Système du deuxième ordre
+          </button>
+        </div>
+        <label for="transferExpression">Expression en s</label>
+        <textarea id="transferExpression" rows="3" spellcheck="false"></textarea>
+        <div id="transferDraft" class="formula-preview"></div>
+        <p id="transferError" class="validation" role="alert"></p>
+        <div
+          id="transferVariables"
+          class="equation-variable-hint"
+          aria-label="Paramètres à définir"
+        ></div>
+        <div class="dialog-footer">
+          <button class="secondary-button" value="cancel">Annuler</button>
+          <button id="applyTransfer" type="button" class="file-button">Appliquer</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="correctorDialog" aria-labelledby="correctorTitle">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <h2 id="correctorTitle">Correcteur C(s)</h2>
+          <button aria-label="Fermer" class="secondary-button" value="cancel">×</button>
+        </div>
+        <div id="correctorPresets" class="dialog-shortcuts"></div>
+        <label for="correctorExpression">Expression en s</label>
+        <textarea id="correctorExpression" rows="3" spellcheck="false"></textarea>
+        <div id="correctorDraft" class="formula-preview"></div>
+        <p id="correctorError" class="validation" role="alert"></p>
+        <div
+          id="correctorVariables"
+          class="equation-variable-hint"
+          aria-label="Paramètres à définir"
+        ></div>
+        <div class="dialog-footer">
+          <button class="secondary-button" value="cancel">Annuler</button>
+          <button id="applyCorrector" type="button" class="file-button">Appliquer</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@14.8.1/lib/browser/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <script type="module" src="../../shared/components/course-header.js"></script>
+    <script type="module" src="./scripts/app.js?v=20261117-settings"></script>
+  </body>
+</html>

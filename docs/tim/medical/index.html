@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TIM — Imagerie médicale</title>
+    <link rel="icon" type="image/svg+xml" href="../shared/favicon.svg" />
+    <link rel="stylesheet" href="../../shared/styles/base.css" />
+    <link rel="stylesheet" href="../../shared/styles/theme.css" />
+    <link rel="stylesheet" href="../../shared/styles/course-header.css" />
+    <link rel="stylesheet" href="../shared/styles/image-viewer.css" />
+    <link rel="stylesheet" href="./styles/medical.css?v=20261112-parcours" />
+  </head>
+  <body>
+    <course-header
+      page-title="Imagerie médicale"
+      course-code="TIM"
+      course-name="Traitement d’Images"
+      instructor="Robin Condat"
+    ></course-header>
+    <main>
+      <div class="upload-row">
+        <label class="file-button">
+          Charger des coupes
+          <input id="files" type="file" accept=".nii,.gz" multiple hidden />
+        </label>
+        <button id="download" class="secondary-button" disabled>Télécharger la vue</button>
+      </div>
+      <p id="status" role="status"></p>
+      <p id="error" class="validation" role="alert"></p>
+      <nav class="tp-stages" aria-label="Étapes du TDM">
+        <button type="button" data-phase="scan" aria-current="step"><span>01</span><strong>Visualisation du scan</strong></button>
+        <button type="button" data-phase="lung"><span>02</span><strong>Segmentation du poumon</strong></button>
+        <button type="button" data-phase="vessel"><span>03</span><strong>Segmentation des veines</strong></button>
+        <button type="button" data-phase="diagnosis"><span>04</span><strong>Diagnostic</strong></button>
+      </nav>
+      <div id="lungTabs" class="lung-tabs" role="tablist" aria-label="Étapes de segmentation du poumon" hidden>
+        <button id="tab-preprocessing" type="button" role="tab" data-lung-step="preprocessing" aria-controls="panel-preprocessing" aria-selected="true">Prétraitement de l’image</button>
+        <button id="tab-contours" type="button" role="tab" data-lung-step="contours" aria-controls="panel-contours" aria-selected="false" tabindex="-1">Extraction et filtrage des contours</button>
+        <button id="tab-area" type="button" role="tab" data-lung-step="area" aria-controls="panel-area" aria-selected="false" tabindex="-1">Masque et calcul de l’aire</button>
+      </div>
+      <div class="medical-layout">
+        <aside class="gallery-panel">
+          <div class="gallery-heading">
+            <h2>
+              Coupes
+              <span id="count">0</span>
+            </h2>
+            <button id="clear" class="secondary-button">Vider</button>
+          </div>
+          <p id="galleryEmpty">Chargez des coupes 2D au format .nii ou .nii.gz.</p>
+          <div id="gallery" aria-label="Coupes chargées"></div>
+        </aside>
+        <div class="medical-workspace">
+          <section class="image-panel">
+            <div class="panel-heading">
+              <h2 id="activeName">Scan</h2>
+              <select id="view" aria-label="Visualisation">
+                <optgroup label="Superpositions">
+                  <option value="scan" selected>Scan seul</option>
+                  <option value="lungs">Poumons</option>
+                  <option value="vessels">Vaisseaux</option>
+                  <option value="both">Poumons et vaisseaux</option>
+                </optgroup>
+                <optgroup label="Segmentation des poumons">
+                  <option value="normalized">Image normalisée pour le seuillage</option>
+                  <option value="binary">Image binarisée</option>
+                  <option value="allEdges">Tous les contours</option>
+                  <option value="edges">Contours retenus</option>
+                  <option value="lungMask">Masque des poumons</option>
+                  <option value="erodedMask">Masque après érosion</option>
+                </optgroup>
+                <optgroup label="Segmentation des vaisseaux">
+                  <option value="uncorrected">Vaisseaux avant érosion</option>
+                  <option value="vesselMask">Masque des vaisseaux</option>
+                </optgroup>
+              </select>
+            </div>
+            <div id="stage" class="canvas-stage empty">
+              <canvas id="canvas"></canvas>
+              <span id="empty">Le scan apparaîtra ici</span>
+            </div>
+          </section>
+          <div class="navigation">
+            <button id="previous" class="secondary-button" disabled>←</button>
+            <button id="next" class="secondary-button" disabled>→</button>
+            <span id="position">—</span>
+            <button id="fit" class="secondary-button" disabled>Ajuster</button>
+            <input
+              id="zoom"
+              type="range"
+              min="0"
+              max="1000"
+              value="384"
+              disabled
+              aria-label="Zoom"
+            />
+            <output id="zoomLabel">100 %</output>
+          </div>
+          <section class="measurements" id="measurements" aria-label="Mesures" hidden>
+            <div>
+              Poumons
+              <strong id="lungArea">—</strong>
+            </div>
+            <div>
+              Veines
+              <strong id="vesselArea">—</strong>
+            </div>
+            <div>
+              Rapport des surfaces
+              <strong id="ratio">—</strong>
+            </div>
+          </section>
+          <section class="image-information">
+            <div id="metadata">—</div>
+            <div id="cursor">Survolez l’image pour lire les intensités.</div>
+            <div id="segmentationInfo"></div>
+          </section>
+        </div>
+        <aside class="workbench">
+          <h2 id="phaseTitle">Visualisation du scan</h2>
+          <details class="step-settings" id="displaySettings" open>
+            <summary>Fenêtrage d’affichage</summary>
+            <label>
+              Préréglage
+              <select id="preset">
+                <option value="lung">Poumons</option>
+                <option value="tissue">Tissus</option>
+                <option value="bone">Os</option>
+                <option value="custom">Personnalisé</option>
+              </select>
+            </label>
+            <div class="two-fields">
+              <label>
+                Niveau (HU)
+                <input id="displayLevel" type="number" value="-600" />
+              </label>
+              <label>
+                Fenêtre (HU)
+                <input id="displayWindow" type="number" min="1" value="1500" />
+              </label>
+            </div>
+          </details>
+          <details class="step-settings" id="overlaySettings" hidden>
+            <summary>Superpositions</summary>
+            <label>
+              Opacité des masques
+              <output id="opacityValue">40 %</output>
+              <input id="opacity" type="range" min="0" max="100" value="40" />
+            </label>
+            <div class="legend">
+              <span class="lung-dot">●</span>
+              Poumons
+              <span class="vessel-dot">●</span>
+              Vaisseaux
+            </div>
+          </details>
+          <div id="segmentationSettings">
+          <div data-phase-panel="lung" hidden>
+          <section id="panel-preprocessing" data-lung-panel="preprocessing" role="tabpanel" aria-labelledby="tab-preprocessing">
+            <div class="two-fields">
+              <label>
+                Niveau (HU)
+                <input id="level" type="number" value="-650" />
+              </label>
+              <label>
+                Fenêtre (HU)
+                <input id="window" type="number" min="1" value="700" />
+              </label>
+            </div>
+            <label>
+              Seuil après normalisation
+              <input id="threshold" type="number" min="0" max="255" value="220" />
+            </label>
+            <div class="step-views"><button type="button" data-view="normalized">Image normalisée</button><button type="button" data-view="binary">Image binaire</button></div>
+          </section>
+          <section id="panel-contours" data-lung-panel="contours" role="tabpanel" aria-labelledby="tab-contours" hidden>
+            <p class="parameter-note">Extraction automatique des contours. Les conditions de filtrage ci-dessous sont combinées par ET ; la moyenne est calculée sur l’image binaire.</p>
+            <div class="two-fields">
+              <label>
+                Aire min. (px²)
+                <input id="minArea" type="number" min="0" value="1000" />
+              </label>
+              <label>
+                Moyenne max.
+                <input id="maxMean" type="number" min="0" max="255" value="127" />
+              </label>
+            </div>
+            <div class="step-views"><button type="button" data-view="allEdges">Tous les contours</button><button type="button" data-view="edges">Contours retenus</button></div>
+          </section>
+          <section id="panel-area" data-lung-panel="area" role="tabpanel" aria-labelledby="tab-area" hidden>
+            <p class="parameter-note">Les contours retenus sont remplis pour construire le masque. L’aire physique utilise l’espacement des pixels.</p>
+            <div id="lungMeasure"></div>
+            <div class="step-views"><button type="button" data-view="lungMask">Masque binaire</button><button type="button" data-view="lungs">Sur le scan</button></div>
+          </section>
+          </div>
+          <div data-phase-panel="vessel" hidden>
+          <details class="step-settings" open>
+            <summary>Extraction dans le masque pulmonaire</summary>
+            <p class="parameter-note">Le seuil s’applique aux intensités HU originales, à l’intérieur du masque pulmonaire. L’érosion réduit la contribution de son bord.</p>
+            <div class="two-fields">
+              <label>
+                Seuil (HU)
+                <input id="vesselThreshold" type="number" value="-500" />
+              </label>
+              <label>
+                Érosion (taille)
+                <input id="erosion" type="number" min="1" max="51" step="2" value="5" />
+              </label>
+            </div>
+            <div class="step-views"><button type="button" data-view="erodedMask">Masque érodé</button><button type="button" data-view="uncorrected">Avant érosion</button><button type="button" data-view="vessels">Après érosion</button></div>
+          </details>
+          </div>
+          </div>
+          <div data-phase-panel="diagnosis" hidden>
+            <details class="step-settings" open><summary>Bilan de la coupe</summary>
+              <p class="parameter-note">Comparez les segmentations et les surfaces calculées, puis confrontez les résultats aux autres coupes.</p>
+              <div id="diagnosisSummary"></div>
+              <p class="parameter-note">Le rapport est un indicateur pédagogique du TDM, pas un critère diagnostique clinique.</p>
+              <div class="step-views"><button type="button" data-view="both">Vérifier les masques</button></div>
+            </details>
+          </div>
+          <p class="parameter-note">
+            Paramètres communs à toutes les coupes. Le fenêtrage d’affichage ne change pas les
+            calculs.
+          </p>
+          <label class="check">
+            <input id="assumeMM" type="checkbox" checked />
+            Espacement sans unité : interpréter en mm (TP)
+          </label>
+          <button id="reset" class="secondary-button reset-button">Réinitialiser</button>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="../../shared/components/course-header.js"></script>
+    <script type="module" src="./scripts/app.js?v=20261112-parcours"></script>
+  </body>
+</html>

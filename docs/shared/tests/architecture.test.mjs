@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../../', import.meta.url);
-for (const platform of ['tds/fourier', 'tds/convolution', 'tds/correlation', 'tds/signaux', 'tds/filtrage', 'tim/contours', 'tim/filtrage', 'tim/morphologie', 'tim/couleurs', 'tim/histogrammes', 'tim/resolution', 'tim/coins']) {
+for (const platform of ['tds/fourier', 'tds/convolution', 'tds/correlation', 'tds/signaux', 'tds/filtrage', 'tds/numerisation', 'tim/contours', 'tim/filtrage', 'tim/morphologie', 'tim/couleurs', 'tim/histogrammes', 'tim/resolution', 'tim/coins', 'tim/medical', 'auto/premier-ordre']) {
   test(`${platform}: local assets and dependencies resolve`, async () => {
     const visited = new Set();
     async function visit(url) {
@@ -34,7 +34,7 @@ for (const platform of ['tds/fourier', 'tds/convolution', 'tds/correlation', 'td
           const scope = url.href.slice(root.href.length).split('/');
           const target = dependency.href.slice(root.href.length).split('/');
           if (scope[0] === 'shared') assert.equal(target[0], 'shared');
-          if (scope[1] === 'shared') assert.ok(target[0] === 'shared' || (target[0] === scope[0] && target[1] === 'shared'));
+          if (scope[1] === 'shared') assert.ok(target[0] === 'shared' || (target[0] === scope[0] && target[1] === 'shared') || (scope[0] === 'auto' && target[0] === 'tds' && target[1] === 'shared'));
           await visit(dependency);
         }
       }

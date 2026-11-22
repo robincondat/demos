@@ -1,0 +1,125 @@
+.measurement-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+.measurement-times label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.measurement-times input {
+  width: 100px;
+  max-width: 100%;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  background: var(--panel);
+}
+.measurement-times button {
+  margin-left: auto;
+}
+#cursorDialog::backdrop {
+  background: #0006;
+}
+#cursorDialog h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+#cursorDialog select {
+  appearance: none;
+  min-width: 115px;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2343536a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat right 11px center;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#cursorDialog select:focus-visible,
+#cursorDialog input:focus-visible {
+  outline: 2px solid #c93f55;
+  outline-offset: 2px;
+}
+#cursorDialog .measurement-times input {
+  padding: 10px 12px;
+}
+#cursorList:empty {
+  display: none;
+}
+#cursorList {
+  max-height: 35vh;
+  overflow-y: auto;
+}
+#cursorDialog {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--panel);
+  padding: 24px;
+  width: min(480px, calc(100vw - 32px));
+  max-width: none;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.cursor-section {
+  padding: 16px 0;
+}
+.cursor-section h3 {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+}
+.cursor-section .parameter-note {
+  margin: 0;
+}
+.cursor-addition {
+  border-top: 1px solid var(--line);
+}
+.cursor-add-fields {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0;
+}
+#cursorDialog .cursor-add-fields select {
+  min-width: 100px;
+}
+#cursorDialog .cursor-add-fields input {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  box-sizing: border-box;
+}
+.cursor-add-fields button {
+  margin-left: 0;
+}
+.cursor-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#cursorList .measurement-times {
+  gap: 8px;
+  font-size: 0.85rem;
+}
+@media (max-width: 380px) {
+  .cursor-add-fields {
+    flex-wrap: wrap;
+  }
+  #cursorDialog .cursor-add-fields input {
+    width: 80px;
+  }
+  .cursor-add-fields button {
+    margin-left: auto;
+  }
+}

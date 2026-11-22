@@ -13,6 +13,7 @@ function fixture() {
   Object.assign(stage, {
     clientWidth: 640,
     clientHeight: 300,
+    style: {},
     classList: { add() {}, remove() {} },
     setPointerCapture() {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 640, height: 300 }),
@@ -21,6 +22,9 @@ function fixture() {
   const labels = [];
   const context = new Proxy(
     {
+      measureText(text) {
+        return { width: String(text).length * 6 };
+      },
       fillText(text, x, y) {
         labels.push({ text, x, y });
       },
@@ -48,6 +52,132 @@ globalThis.devicePixelRatio = 1;
 globalThis.ResizeObserver = class {
   observe() {}
 };
+
+test("Black hover uses one curve sample for tooltip and both axis projections", async () => {
+  const { createChart } = await import("../scripts/chart.js");
+  const f = fixture();
+  const chart = createChart({ ...f, parametric: true });
+  chart.setData(
+    [
+      { x: [-180, 0], y: [0, 0], label: "Grid", tooltip: false, color: "gray" },
+      { x: [-30, -150, -90], y: [-20, 10, 0], label: "H", color: "red" },
+    ],
+    { domain: [-180, 0], yRange: [-30, 30] },
+  );
+  f.labels.length = 0;
+  f.stage.dispatchEvent(new UIEvent("pointermove", { clientX: 160, clientY: 100 }));
+  assert.match(f.tooltip.innerHTML, /-150/);
+  assert.match(f.tooltip.innerHTML, /H : 10/);
+  assert.doesNotMatch(f.tooltip.innerHTML, /Grid/);
+  assert.ok(f.labels.some((label) => label.text === "-150"));
+  assert.ok(f.labels.some((label) => label.text === "10"));
+  f.stage.dispatchEvent(new UIEvent("pointerleave"));
+  assert.equal(f.tooltip.hidden, true);
+});
+
+test("Amplitude guide selects a clickable intersection without panning", async () => {
+  const { createChart } = await import("../scripts/chart.js");
+  const f = fixture(),
+    chart = createChart(f);
+  chart.setData([{ x: [0, 1, 2, 3, 4], y: [0, 1, 2, 1, 0], label: "Output", color: "red" }], {
+    yRange: [0, 2],
+  });
+  const guide = {
+    axis: "output",
+    value: 1,
+    label: "C1",
+    activeIndices: [],
+    points: [
+      { x: 1, y: 1 },
+      { x: 3, y: 1 },
+    ],
+    onSelect(index) {
+      const active = guide.activeIndices.indexOf(index);
+      if (active < 0) guide.activeIndices.push(index);
+      else guide.activeIndices.splice(active, 1);
+      chart.setGuides([guide]);
+    },
+  };
+  chart.setGuides([guide]);
+  f.labels.length = 0;
+  chart.render();
+  assert.equal(f.labels.filter((label) => label.text === "C1").length, 0);
+  const view = chart.getView();
+  f.stage.dispatchEvent(new UIEvent("pointermove", { clientX: 482, clientY: 138 }));
+  assert.equal(f.stage.style.cursor, "pointer");
+  f.stage.dispatchEvent(
+    new UIEvent("pointerdown", { button: 0, pointerId: 1, clientX: 482, clientY: 138 }),
+  );
+  assert.deepEqual(guide.activeIndices, [1]);
+  f.stage.dispatchEvent(
+    new UIEvent("pointerdown", { button: 0, pointerId: 1, clientX: 202, clientY: 138 }),
+  );
+  assert.deepEqual(guide.activeIndices, [1, 0]);
+  f.labels.length = 0;
+  chart.render();
+  assert.equal(f.labels.filter((label) => label.text === "C1").length, 2);
+  f.stage.dispatchEvent(
+    new UIEvent("pointerdown", { button: 0, pointerId: 1, clientX: 482, clientY: 138 }),
+  );
+  assert.deepEqual(guide.activeIndices, [0]);
+  f.stage.dispatchEvent(new UIEvent("pointermove", { clientX: 500, clientY: 150 }));
+  assert.deepEqual(chart.getView(), view);
+  f.stage.dispatchEvent(new UIEvent("pointerleave"));
+  assert.equal(f.stage.style.cursor, "");
+});
+
+test("Reading cursors sample original data, drag independently of panning and survive zoom", async () => {
+  const { createChart } = await import("../scripts/chart.js");
+  const f = fixture(),
+    chart = createChart(f);
+  chart.setData([{ x: [0, 1, 2, 3, 4], y: [0, 2, 4, 6, 8], label: "Output", color: "red" }]);
+  chart.setReadingTools({ enabled: true, reticle: true, seriesLabel: "Output" });
+  chart.setMeasurements(1, 3);
+  assert.deepEqual(chart.getMeasurements(), {
+    a: { x: 1, y: 2 },
+    b: { x: 3, y: 6 },
+    dx: 2,
+    dy: 4,
+    label: "Output",
+  });
+  const initialView = chart.getView();
+  f.stage.dispatchEvent(
+    new UIEvent("pointerdown", { button: 0, pointerId: 1, clientX: 202, clientY: 100 }),
+  );
+  f.stage.dispatchEvent(new UIEvent("pointermove", { clientX: 342, clientY: 100 }));
+  f.stage.dispatchEvent(new UIEvent("pointerup"));
+  assert.deepEqual(chart.getView(), initialView);
+  assert.deepEqual(chart.getMeasurements().a, { x: 2, y: 4 });
+  f.stage.dispatchEvent(new UIEvent("wheel", { clientX: 342, deltaY: -200 }));
+  assert.deepEqual(chart.getMeasurements().a, { x: 2, y: 4 });
+  f.stage.dispatchEvent(new UIEvent("pointerleave"));
+  assert.deepEqual(chart.getMeasurements().a, { x: 2, y: 4 });
+  chart.setData([]);
+  assert.equal(chart.getMeasurements().a, null);
+});
+
+test("A shared cursor measures all visible curves at the same time", async () => {
+  const { createChart } = await import("../scripts/chart.js");
+  const f = fixture(),
+    chart = createChart(f);
+  const input = { x: [0, 1, 2, 3, 4], y: [1, 1, 1, 1, 1], label: "Input", color: "blue" };
+  const output = { x: [0, 1, 2, 3, 4], y: [0, 2, 4, 6, 8], label: "Output", color: "red" };
+  chart.setData([input, output]);
+  chart.setReadingTools({ enabled: true, reticle: true, allCurves: true });
+  chart.setMeasurements(1, 3);
+  assert.equal(chart.getMeasurements().dx, 2);
+  assert.deepEqual(
+    chart.getMeasurements().curves.map((c) => [c.label, c.a.y, c.b.y, c.dy]),
+    [
+      ["Input", 1, 1, 0],
+      ["Output", 2, 6, 4],
+    ],
+  );
+  f.stage.dispatchEvent(new UIEvent("pointermove", { clientX: 202, clientY: 100 }));
+  chart.setData([output], { preserveView: true });
+  assert.equal(chart.getMeasurements().curves.length, 1);
+  assert.equal(chart.getMeasurements().curves[0].dy, 4);
+});
 
 test("The filter mask shares the spectrum amplitude axis", async () => {
   const { createChart } = await import("../scripts/chart.js");

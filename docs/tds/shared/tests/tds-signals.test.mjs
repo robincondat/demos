@@ -2,7 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { makeSignal, signalName } from "../scripts/tds-signals/signals.js";
-import { renameSignal } from "../scripts/tds-signals/equations.js";
+import { renameSignal, symbolicLatex } from "../scripts/tds-signals/equations.js";
+
+test("Usual signal notation also formats saved formulas without renaming parameters", () => {
+  assert.equal(symbolicLatex(String.raw`\mathrm{echelon}\left(t\right)+\mathrm{dirac}\left(t\right)+\mathrm{porte}\left(t\right)+\mathrm{triangle}\left(t\right)`),
+    String.raw`\Gamma\left(t\right)+\delta\left(t\right)+\Pi\left(t\right)+\Lambda\left(t\right)`);
+  assert.equal(symbolicLatex(String.raw`\mathrm{u}+\text{dirac}`), String.raw`\mathrm{u}+\text{dirac}`);
+});
 
 test("Independent signals allocate names without collisions or shared parameters", () => {
   const first = makeSignal(["S1", "S3"]);

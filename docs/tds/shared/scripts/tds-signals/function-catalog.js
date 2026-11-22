@@ -17,6 +17,7 @@ const unary = (
 });
 
 export const CATALOG = [
+  { ...unary("triangle", "Triangle", "Impulsion triangulaire max(1 − |x|, 0), centrée en zéro, de hauteur 1 et de support [−1, 1].", "Temps normalisé, par exemple (t-t0)/T.", "Signaux"), aliases: ["tri"] },
   ...[
     ["sin", "Sinus", "Sinus d’un angle en radians."],
     ["cos", "Cosinus", "Cosinus d’un angle en radians."],

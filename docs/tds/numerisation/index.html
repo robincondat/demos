@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TDS — Numérisation</title>
+    <link rel="icon" type="image/svg+xml" href="../shared/favicon.svg" />
+    <link rel="stylesheet" href="../../shared/styles/base.css" />
+    <link rel="stylesheet" href="../../shared/styles/theme.css" />
+    <link rel="stylesheet" href="../../shared/styles/course-header.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
+    <link rel="stylesheet" href="./styles/numerisation.css?v=20261122-v7" />
+  </head>
+  <body>
+    <course-header
+      page-title="Numérisation"
+      course-code="TDS"
+      course-name="Traitement du signal"
+      instructor="Robin Condat"
+    ></course-header>
+    <main>
+      <div class="signal-layout">
+        <div class="charts-workspace">
+          <div class="comparison-plots">
+            <article class="chart-panel">
+              <div class="chart-heading">
+                <h2>Avant</h2>
+                <span id="beforeBandLabel" class="band-label" hidden></span>
+                <select id="beforeView" aria-label="Visualisation avant traitement">
+                  <option value="time">Temporel</option>
+                  <option value="frequency">Fréquentiel</option>
+                </select>
+              </div>
+              <div class="chart-stage" id="beforeStage">
+                <canvas id="beforeChart"></canvas>
+                <output class="chart-tooltip" id="beforeTooltip" hidden></output>
+                <div class="chart-empty" id="beforeEmpty">Créez un signal ou chargez un WAV.</div>
+              </div>
+            </article>
+            <article class="chart-panel">
+              <div class="chart-heading">
+                <h2>Après</h2>
+                <span id="afterBandLabel" class="band-label" hidden></span>
+                <output
+                  id="snrValue"
+                  class="snr-value"
+                  hidden
+                  aria-label="Rapport signal sur bruit"
+                  title="S/B = 10 log10(Σ s² / Σ(s − s reconstruit)²). La sortie est reconstruite à la fréquence et sur les instants du signal original."
+                ></output>
+                <select id="afterView" aria-label="Visualisation après traitement">
+                  <option value="time">Temporel</option>
+                  <option value="frequency">Fréquentiel</option>
+                </select>
+              </div>
+              <div class="chart-stage" id="afterStage">
+                <canvas id="afterChart"></canvas>
+                <output class="chart-tooltip" id="afterTooltip" hidden></output>
+                <div class="chart-empty" id="afterEmpty">Créez un signal ou chargez un WAV.</div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <aside class="signal-workbench" aria-label="Signal et traitements de numérisation">
+          <section class="workbench-section">
+            <div class="section-heading"><h2>Signal d’entrée</h2></div>
+            <div id="signalList" class="signal-list"></div>
+            <div class="signal-actions">
+              <button class="secondary-button" id="createSignal" type="button">
+                Créer un signal
+              </button>
+              <button class="secondary-button" id="loadWav" type="button">
+                Charger un signal WAV
+              </button>
+            </div>
+            <input id="wavInput" type="file" accept=".wav,audio/wav,audio/x-wav" hidden />
+          </section>
+          <details class="workbench-section processing-section">
+            <summary>
+              <span>Ré-échantillonnage</span>
+              <label class="enable-processing">
+                <input type="checkbox" id="samplingEnabled" />
+                Activer
+              </label>
+            </summary>
+            <fieldset id="samplingFields" disabled>
+              <label class="field full">
+                <span>Fréquence cible (Hz)</span>
+                <input type="number" id="targetRate" min="0.001" step="any" value="32" />
+              </label>
+              <label class="automatic-bounds">
+                <input type="checkbox" id="antiAlias" checked />
+                Filtre anti-repliement
+              </label>
+              <p class="method-note" id="cutoffInfo"></p>
+            </fieldset>
+          </details>
+          <details class="workbench-section processing-section">
+            <summary>
+              <span>Quantification</span>
+              <label class="enable-processing">
+                <input type="checkbox" id="quantizationEnabled" />
+                Activer
+              </label>
+            </summary>
+            <fieldset id="quantizationFields" disabled>
+              <label class="field full">
+                <span>Nombre de bits</span>
+                <input id="bits" type="number" min="1" max="32" step="1" value="4" />
+              </label>
+
+              <div class="two-fields">
+                <label class="field">
+                  <span>Minimum</span>
+                  <input id="minimum" type="number" step="any" value="-1" />
+                </label>
+                <label class="field">
+                  <span>Maximum</span>
+                  <input id="maximum" type="number" step="any" value="1" />
+                </label>
+              </div>
+            </fieldset>
+          </details>
+          <p class="validation" id="signalError" role="alert"></p>
+          <button type="button" class="secondary-button reset-button" id="resetButton">
+            Réinitialiser
+          </button>
+        </aside>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@14.8.1/lib/browser/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <script type="module" src="../../shared/components/course-header.js"></script>
+    <script type="module" src="./scripts/app.js?v=20261122-v7"></script>
+  </body>
+</html>

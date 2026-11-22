@@ -1,0 +1,469 @@
+@import url("../../shared/styles/cursors.css?v=20261116-views");
+@import url("../../shared/styles/automatique.css?v=20261112-v1");
+.chart-stage {
+  height: clamp(360px, 58vh, 720px);
+}
+.settings-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: 85vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  background: var(--panel);
+  color: var(--text);
+}
+.settings-dialog::backdrop {
+  background: #12233f66;
+}
+.settings-dialog h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.settings-dialog input[type="text"],
+.settings-dialog select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin: 6px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: inherit;
+  background: var(--panel);
+  color: var(--text);
+}
+.settings-dialog label {
+  font-size: 0.85rem;
+}
+.saved-setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+.saved-setting-row label {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.saved-setting-row button {
+  font-size: 0.8rem;
+  padding: 7px 10px;
+}
+#savedSettingsList {
+  max-height: 30vh;
+  overflow-y: auto;
+}
+#savedSettingsButton {
+  font-size: 0.8rem;
+  padding: 8px 12px;
+}
+.workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.workspace-toolbar #chartView {
+  margin-left: auto;
+}
+.diagram-stage {
+  min-height: clamp(360px, 58vh, 720px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.loop-switch {
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.loop-switch button {
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.loop-switch button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: #fff0f3;
+  color: #a8263d;
+  font-weight: 600;
+}
+.loop-switch button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.system-diagram {
+  padding: 10px 16px;
+  overflow-x: auto;
+  color: var(--text);
+}
+.system-diagram-svg {
+  display: block;
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+}
+.diagram-transfer-box {
+  fill: white;
+  stroke: var(--color-primary);
+  stroke-width: 1.8;
+}
+.diagram-formula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-size: 16px;
+}
+.diagram-formula > .katex-display {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  transform-origin: center;
+}
+.system-diagram-svg text {
+  fill: currentColor;
+  font:
+    18px Inter,
+    system-ui,
+    sans-serif;
+}
+.system-diagram #inputLabel {
+  max-width: none;
+}
+.system-diagram #transferPreview {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.analyzed-transfer {
+  text-align: center;
+  overflow-x: auto;
+  padding: 0 8px 12px;
+  font-size: 0.85rem;
+}
+.two-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.two-fields label {
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: grid;
+  gap: 7px;
+  margin: 10px 0;
+}
+.two-fields input,
+:is(#transferExpression, #correctorExpression) {
+  min-width: 0;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+}
+.parameter-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.parameter-note:empty {
+  display: none;
+}
+.signal-workbench [hidden] {
+  display: none !important;
+}
+:is(#transferDialog, #correctorDialog) {
+  width: min(680px, calc(100vw - 32px));
+  max-height: 85vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+  color: var(--text);
+}
+:is(#transferDialog, #correctorDialog)::backdrop {
+  background: #12233f66;
+}
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 12px;
+}
+.dialog-heading h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+:is(#transferExpression, #correctorExpression) {
+  font-family: monospace;
+  margin-top: 8px;
+  resize: vertical;
+}
+.equation-button {
+  width: 100%;
+}
+.curve-visibility {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+.curve-visibility label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.curve-visibility i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.input-dot {
+  background: #2384bd;
+}
+.output-dot {
+  background: #c93f55;
+}
+.chart-heading {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.performance-panel {
+  min-height: clamp(360px, 58vh, 720px);
+  padding-top: 20px;
+  box-sizing: border-box;
+}
+.chart-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+  min-width: 0;
+}
+.chart-actions .curve-visibility {
+  margin-left: 0;
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+}
+.chart-actions .curve-visibility label {
+  padding: 6px 0;
+}
+.chart-actions #addCursor {
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  min-height: 36px;
+}
+.chart-actions #chartView {
+  margin-left: 0;
+  min-height: 36px;
+}
+@media (max-width: 600px) {
+  .chart-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .chart-actions #chartView {
+    margin-left: auto;
+    width: 170px;
+  }
+}
+#chartView {
+  max-width: 100%;
+  margin-left: auto;
+  width: 220px;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+.charts-workspace [hidden] {
+  display: none !important;
+}
+.pole-values {
+  padding: 0 16px 12px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.performance-panel > .parameter-note {
+  margin: 12px 16px;
+}
+#performanceValues {
+  margin: 0;
+  padding: 0 16px 12px;
+}
+#performanceValues > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  font-size: 0.8rem;
+}
+#performanceValues dt {
+  color: var(--muted);
+}
+#performanceValues dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.saved-formula {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 8px 0;
+}
+.saved-formula > .katex-display {
+  width: max-content;
+  max-width: none;
+  margin: 0 auto;
+}
+.signal-workbench details.workbench-section {
+  padding: 0;
+}
+.signal-workbench summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.signal-workbench summary::-webkit-details-marker {
+  display: none;
+}
+.signal-workbench summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin-right: 4px;
+}
+.signal-workbench details[open] > summary::after {
+  transform: rotate(225deg);
+}
+.signal-workbench summary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  border-radius: 5px;
+}
+.workbench-content {
+  padding-bottom: 16px;
+  min-width: 0;
+}
+.saved-formula:empty {
+  display: none;
+}
+#inputLabel {
+  min-width: 0;
+  max-width: 35%;
+  overflow-x: auto;
+}
+.dialog-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.formula-preview {
+  min-height: 90px;
+  display: grid;
+  align-items: center;
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.math-input :is(#transferExpression, #correctorExpression) {
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--text);
+  font: inherit;
+  min-height: 88px;
+}
+#equationDialog > .dialog-shortcuts {
+  padding: 0 22px;
+  margin: 8px 0;
+  flex-shrink: 0;
+}
+
+.chart-stage.bode-stage {
+  height: clamp(240px, 32vh, 400px);
+}
+
+.comparison-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.8rem;
+}
+.comparison-switch label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+#performanceValues {
+  overflow-x: auto;
+}
+#performanceValues table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+#performanceValues th,
+#performanceValues td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+#performanceValues th:first-child {
+  text-align: left;
+}
