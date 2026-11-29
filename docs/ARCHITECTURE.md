@@ -33,6 +33,7 @@ tim/
   resolution/           # Échantillonnage spatial et réduction des niveaux/couleurs
   coins/                # Harris, Shi-Tomasi, étapes et affinage subpixel
   medical/              # Galerie de coupes NIfTI, fenêtrage et segmentation du TP
+  empreintes/           # Galerie FBI, minuties et matching du TDM9 (worker Python)
 
 auto/
   shared/
