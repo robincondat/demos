@@ -53,6 +53,42 @@ globalThis.ResizeObserver = class {
   observe() {}
 };
 
+test("Sample snapping chooses the closest visible grid across curves", async () => {
+  const { createChart } = await import("../scripts/chart.js");
+  const f = fixture(), context = f.canvas.getContext();
+  let projectedX;
+  context.moveTo = (x) => { if (context.strokeStyle === "#7564c9") projectedX = x; };
+  const chart = createChart({ ...f, snapToSamples: true });
+  chart.setData([
+    {x: [0,.115,.25], y: [1,1,1], color: "gray", snap: false},
+    {x: [0,.1,.2], y: [0,1,0], color: "green"},
+    {x: [0,.125,.25], y: [0,2,0], color: "orange"},
+  ], {domain: [0,.25]});
+  f.stage.dispatchEvent(new UIEvent("pointermove", {clientX: 62 + .115 / .25 * 560, clientY: 100}));
+  assert.equal(projectedX, 62 + .125 / .25 * 560);
+  f.stage.dispatchEvent(new UIEvent("pointermove", {clientX: 62 + .105 / .25 * 560, clientY: 100}));
+  assert.equal(projectedX, 62 + .1 / .25 * 560);
+});
+
+test("Discrete points stay visible above 256 samples and use each series sample axis", async () => {
+  const { createChart } = await import("../scripts/chart.js");
+  const f = fixture(), context = f.canvas.getContext();
+  let points = 0;
+  context.arc = () => points++;
+  const chart = createChart({ ...f, formatTooltip: (rows) => rows.map((row) => row.x).join("|") });
+  chart.setData([{ x: Array.from({length: 300}, (_, i) => i), y: Array(300).fill(1), color: "green", showPoints: true, pointsOnly: true, pointLimit: Infinity }]);
+  assert.equal(points, 300);
+  points = 0;
+  chart.setView([100, 110]);
+  assert.ok(points >= 10 && points < 20, "Only visible samples and boundary neighbors should be drawn");
+  chart.setData([
+    {x: [0,.1,.2], y: [0,1,0], color: "green", showPoints: true, pointsOnly: true},
+    {x: [0,.125,.25], y: [0,2,0], color: "orange", showPoints: true, pointsOnly: true},
+  ], {domain: [0,.25]});
+  f.stage.dispatchEvent(new UIEvent("pointermove", {clientX: 62 + .115 / .25 * 560, clientY: 100}));
+  assert.equal(f.tooltip.innerHTML, "0.1|0.125");
+});
+
 test("Black hover uses one curve sample for tooltip and both axis projections", async () => {
   const { createChart } = await import("../scripts/chart.js");
   const f = fixture();

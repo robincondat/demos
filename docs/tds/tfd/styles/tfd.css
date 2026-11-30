@@ -1,0 +1,101 @@
+@import url("../../shared/styles/tds-platform.css?v=20261106-tds3");
+.charts-workspace {
+  display: grid;
+  gap: 14px;
+}
+.chart-stage {
+  height: clamp(260px, 32vh, 420px);
+}
+.spectrum-controls select {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--text);
+  background: white;
+  font: inherit;
+}
+.spectrum-controls {
+  display: flex;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+.settings-section > summary {
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.settings-section[open] > summary {
+  margin-bottom: 16px;
+}
+.settings-section .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 12px 0;
+}
+.check-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.check-row input {
+  accent-color: #168665;
+}
+.setting-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.plot-legend {
+  display: flex;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+}
+.plot-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  background: var(--curve-color);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.frequency-legend {
+  padding: 10px 14px 0;
+}
+.frequency-legend:empty {
+  display: none;
+}
+.sampling-metrics {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0;
+  padding: 14px;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.76rem;
+  background: var(--panel2);
+}
+.sampling-metrics dt {
+  color: var(--muted);
+}
+.sampling-metrics dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+[hidden],
+.signal-actions[hidden] {
+  display: none !important;
+}
+@media (max-width: 650px) {
+  .chart-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

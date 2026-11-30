@@ -15,6 +15,7 @@ tds/
     styles/             # Présentation commune des plateformes TDS
     tests/              # Tests du socle TDS
   fourier/              # Interface, calculs et tests spécifiques
+  tfd/                  # Durée d’observation, zero-padding et fenêtres spectrales
   convolution/
   correlation/
   signaux/              # Création et superposition temporelle sans FFT

@@ -1,7 +1,7 @@
 # Conventions des plateformes TDS
 
 Les plateformes sont accessibles dans `signaux/`, `fourier/`, `convolution/`,
-`correlation/`, `filtrage/` et `numerisation/`. Le lancement local, les tests et la mise à jour des
+`correlation/`, `filtrage/`, `numerisation/` et `tfd/`. Le lancement local, les tests et la mise à jour des
 assets sont décrits dans [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Signaux et WAV
@@ -28,6 +28,26 @@ La FFT est bilatérale et centrée. La RFFT ne conserve que les fréquences posi
 et la fréquence nulle. Les amplitudes sont divisées par le nombre N d'échantillons.
 Pour la RFFT, elles sont ensuite doublées, sauf à 0 Hz et à Nyquist (`fe/2`) lorsque
 N est pair. La résolution fréquentielle vaut `fe/N` et les phases sont en radians.
+
+## TFD et fenêtrage
+
+`tfd/` utilise une FFT bilatérale centrée pour calculer la TFD. Pour L inférieur
+à N, les L premiers échantillons sont conservés avant d'appliquer la fenêtre.
+Pour L supérieur à N, les zéros sont ajoutés après fenêtrage. Les fenêtres
+symétriques sont celles de NumPy : `hanning`, `hamming` et `blackman`.
+Les amplitudes sont divisées par la somme de la fenêtre : la compensation du
+gain moyen est toujours appliquée. Sans fenêtrage supplémentaire, cette somme
+est le nombre d'échantillons conservés. L est remis à N lorsque la définition
+ou les paramètres du signal changent ; il reste modifiable manuellement.
+Le pas fréquentiel fe/L reste distinct de l'échelle de résolution liée à la
+durée d'observation. Le signal traité conserve sa couleur lors du prolongement
+par zéros ; une zone colorée distingue les échantillons ajoutés.
+Les tracés de cette plateforme relient les échantillons et superposent les points.
+Au survol, chaque série affiche son propre temps ou sa
+propre fréquence d'échantillon, même lorsque les deux grilles diffèrent.
+Le curseur s'accroche à l'abscisse d'échantillon la plus proche parmi les séries
+originale et traitée affichées. Avec L=N et une fenêtre rectangulaire, seul
+le signal original est tracé.
 
 ## Numérisation
 

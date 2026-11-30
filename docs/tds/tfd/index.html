@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TDS — Transformée de Fourier discrète</title>
+    <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../shared/styles/base.css" />
+    <link rel="stylesheet" href="../../shared/styles/theme.css" />
+    <link rel="stylesheet" href="../../shared/styles/course-header.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css"
+    />
+    <link rel="stylesheet" href="./styles/tfd.css" />
+  </head>
+  <body>
+    <course-header
+      page-title="Transformée de Fourier discrète"
+      course-code="TDS"
+      course-name="Traitement du signal"
+      instructor="Robin Condat"
+    ></course-header>
+    <main>
+      <div class="signal-layout">
+        <div class="charts-workspace">
+          <article class="chart-panel">
+            <div class="chart-heading">
+              <h2 id="timeTitle">Domaine temporel</h2>
+              <div id="timeLegend" class="plot-legend"></div>
+            </div>
+            <div class="chart-stage" id="timeStage">
+              <canvas id="timeChart"></canvas
+              ><output class="chart-tooltip" id="timeTooltip" hidden></output>
+              <div class="chart-empty" id="timeEmpty">
+                Créez un signal ou chargez un WAV.
+              </div>
+            </div>
+          </article>
+          <article class="chart-panel">
+            <div class="chart-heading">
+              <h2 id="frequencyTitle">Spectre d’amplitude</h2>
+              <div class="spectrum-controls" id="spectrumControls">
+                <select id="amplitudeScale" aria-label="Échelle d’amplitude">
+                  <option value="linear">Linéaire</option>
+                  <option value="db">Décibels</option>
+                </select>
+              </div>
+            </div>
+            <div
+              id="frequencyLegend"
+              class="plot-legend frequency-legend"
+            ></div>
+            <div class="chart-stage" id="frequencyStage">
+              <canvas id="frequencyChart"></canvas
+              ><output
+                class="chart-tooltip"
+                id="frequencyTooltip"
+                hidden
+              ></output>
+              <div class="chart-empty" id="frequencyEmpty">
+                Créez un signal pour afficher sa TFD.
+              </div>
+            </div>
+          </article>
+        </div>
+        <aside
+          class="signal-workbench"
+          aria-label="Signal et paramètres de la TFD"
+        >
+          <details class="workbench-section settings-section" open>
+            <summary>Signal d’entrée</summary>
+            <div id="signalList" class="signal-list"></div>
+            <div class="signal-actions">
+              <button id="createSignal" class="secondary-button" type="button">
+                Créer un signal</button
+              ><button id="loadWav" class="secondary-button" type="button">
+                Charger un signal WAV
+              </button>
+            </div>
+            <input
+              id="wavInput"
+              type="file"
+              accept=".wav,audio/wav,audio/x-wav"
+              hidden
+            />
+          </details>
+          <details class="workbench-section settings-section" open>
+            <summary>Longueur de TFD</summary>
+            <label class="field full"
+              ><span>Nombre de points L</span
+              ><input id="fftLength" type="number" min="1" step="1"
+            /></label>
+            <p id="lengthEffect" class="setting-note"></p>
+          </details>
+          <details class="workbench-section settings-section" open>
+            <summary>Fenêtrage</summary>
+            <label class="field full"
+              ><span>Fenêtre</span
+              ><select id="windowKind">
+                <option value="rectangular">Rectangulaire</option>
+                <option value="hann">Hann</option>
+                <option value="hamming">Hamming</option>
+                <option value="blackman">Blackman</option>
+              </select></label
+            >
+          </details>
+          <details class="workbench-section settings-section" open>
+            <summary>Courbes affichées</summary>
+            <div id="signalVisibility">
+              <label class="check-row"
+                ><input id="showOriginal" type="checkbox" checked /> Signal
+                original</label
+              ><label class="check-row"
+                ><input id="showProcessed" type="checkbox" checked /> Signal
+                traité</label
+              ><label class="check-row"
+                ><input id="showWindow" type="checkbox" /> Fenêtre appliquée
+                (temporel)</label
+              >
+            </div>
+          </details>
+          <dl id="samplingInfo" class="sampling-metrics" hidden></dl>
+          <p id="signalError" class="validation" role="alert"></p>
+          <button
+            id="resetButton"
+            class="secondary-button reset-button"
+            type="button"
+          >
+            Réinitialiser
+          </button>
+        </aside>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@14.8.1/lib/browser/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <script
+      type="module"
+      src="../../shared/components/course-header.js"
+    ></script>
+    <script type="module" src="./scripts/app.js"></script>
+  </body>
+</html>

@@ -51,6 +51,7 @@ export function createChart({
   parametric = false,
   formatX = format,
   formatTooltip = null,
+  snapToSamples = false,
 }) {
   let linkedCursor = null;
   let pointerClientX = null;
@@ -217,6 +218,7 @@ export function createChart({
           ? pointerX({ clientX: pointerClientX })
           : linkedCursor
         : null;
+    if (snapToSamples && !parametric && cursor !== null) cursor = nearestSampleX(cursor);
     const { ratio, width, height } = resize(),
       context = canvas.getContext("2d");
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -269,8 +271,8 @@ export function createChart({
         visibleIndices =
           cached && cached.start === start && cached.end === end && cached.width === plotWidth
             ? cached.indices
-            : parametric
-              ? Array.from({ length: end }, (_, i) => i)
+            : parametric || item.pointsOnly
+              ? Array.from({ length: end - start }, (_, i) => start + i)
               : peakPreservingIndices(item.y, start, end, plotWidth);
       samplingCache.set(item, { start, end, width: plotWidth, indices: visibleIndices });
       if (item.signedFill && visibleIndices.length) {
@@ -337,7 +339,7 @@ export function createChart({
           context.lineTo(x, y);
           context.lineTo(x + 5, y + direction * 8);
         }
-      } else
+      } else if (!item.pointsOnly)
         visibleIndices.forEach((index, position) => {
           const x = mapX(item.x[index]),
             y = mapY(item.y[index]);
@@ -352,7 +354,7 @@ export function createChart({
           }
         });
       context.stroke();
-      if (item.showPoints && visibleIndices.length <= 256) {
+      if (item.showPoints && visibleIndices.length <= (item.pointLimit ?? 256)) {
         context.fillStyle = item.color;
         for (const index of visibleIndices) {
           context.beginPath();
@@ -646,6 +648,20 @@ export function createChart({
       clamp((event.clientX - rect.left - margins.left) / plotWidth, 0, 1) * (viewMax - viewMin)
     );
   }
+  function nearestSampleX(value) {
+    let nearest = value, distance = Infinity;
+    for (const item of series) {
+      if (item.tooltip === false || item.snap === false) continue;
+      const index = Math.min(lowerBound(item.x, value), item.x.length - 1);
+      for (const i of [Math.max(0, index - 1), index]) {
+        const x = item.x[i], delta = Math.abs(x - value);
+        if (x >= viewMin && x <= viewMax && delta < distance) {
+          nearest = x; distance = delta;
+        }
+      }
+    }
+    return nearest;
+  }
   stage.addEventListener(
     "wheel",
     (event) => {
@@ -741,7 +757,7 @@ export function createChart({
       return;
     }
     if (!series.length) return;
-    const value = pointerX(event),
+    const value = snapToSamples ? nearestSampleX(pointerX(event)) : pointerX(event),
       rect = stage.getBoundingClientRect(),
       rows = series
         .filter((item) => item.tooltip !== false)
