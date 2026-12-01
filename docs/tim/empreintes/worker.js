@@ -12,8 +12,9 @@ async function initialize() {
     "pillow",
   ]);
   py.FS.mkdirTree("/fingerprints");
+  // Jekyll can omit files whose names start with an underscore.
+  py.FS.writeFile("/fingerprints/__init__.py", "");
   for (const name of [
-    "__init__",
     "detection",
     "orientation",
     "hough",
