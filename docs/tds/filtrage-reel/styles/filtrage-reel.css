@@ -1,0 +1,206 @@
+@import url("../../shared/styles/tds-platform.css?v=20261106-tds3");
+.charts-workspace {
+  display: grid;
+  gap: 14px;
+}
+.chart-stage {
+  height: clamp(210px, 23vh, 300px);
+}
+select {
+  font: inherit;
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  max-width: 100%;
+}
+.plot-controls,
+.plot-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+}
+.plot-controls label,
+.plot-legend label {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.plot-legend i {
+  width: 14px;
+  height: 3px;
+  display: inline-block;
+}
+.input-color {
+  background: #168665;
+}
+.output-color {
+  background: #e07a2d;
+}
+input[type="checkbox"] {
+  accent-color: #168665;
+}
+.family-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+
+
+.settings-section .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 12px 0;
+  min-width: 0;
+}
+[hidden],
+.signal-actions[hidden] {
+  display: none !important;
+}
+#filterSampleRate:disabled {
+  opacity: 0.65;
+}
+#gainGuidesDialog {
+  width: min(520px, calc(100vw - 28px));
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 22px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 15px 70px #12233f40;
+}
+#gainGuidesDialog::backdrop {
+  background: #12233f80;
+}
+.guides-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.guides-heading h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.guides-heading button,
+.guide-row button {
+  padding: 3px 9px;
+  font-size: 1.3rem;
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+#gainGuidesList {
+  display: grid;
+  gap: 9px;
+}
+.guide-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 95px auto;
+  gap: 10px;
+  align-items: center;
+}
+.guide-row label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+}
+#gainGuidesDialog input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+  color: var(--text);
+}
+.guide-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 95px auto;
+  gap: 10px;
+  align-items: end;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.guide-add label,
+.guide-range label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.78rem;
+  min-width: 0;
+}
+.guide-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 14px 0 0;
+  margin: 22px 0 0;
+}
+.guide-range legend {
+  font-size: 0.78rem;
+  padding-right: 10px;
+}
+@media (max-width: 750px) {
+  .chart-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+.chart-heading {
+  min-height: 54px;
+}
+.create-filter {
+  width: 100%;
+}
+.signal-plot + .signal-plot {
+  border-top: 1px solid var(--line);
+}
+.signal-plot-title {
+  margin: 0;
+  padding: 10px 14px 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.signal-plot-title::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+.input-label::before {
+  background: #168665;
+}
+.output-label::before {
+  background: #e07a2d;
+}
+.filter-card {
+  --signal-color: #7564c9;
+}
+.filter-card .signal-card-heading {
+  align-items: center;
+}
+#filterControls {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+#filterView {
+  margin-left: auto;
+}
+
+

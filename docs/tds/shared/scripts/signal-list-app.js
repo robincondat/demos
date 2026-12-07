@@ -1,7 +1,7 @@
 import {
   createComputationController,
   validateSignalParameters,
-} from "./computation-controller.js?v=20261106-tds3";
+} from "./computation-controller.js?v=20261203";
 import { mountSignalTemplate } from "./tds-signals/signal-template.js?v=20261106-tds3";
 import { createSignalCards } from "./tds-signals/signal-cards.js?v=20261106-tds3";
 import {
@@ -19,9 +19,11 @@ export function createSignalListApp({
   extraPayload = () => ({}),
   onReset = () => {},
   single = false,
+  visibility = true,
+  computeWithoutSignals = false,
 }) {
   const byId = (id) => document.getElementById(id);
-  mountSignalTemplate({ visibility: true });
+  mountSignalTemplate({ visibility });
   const elements = Object.fromEntries(
     [
       "signalList",
@@ -88,8 +90,8 @@ export function createSignalListApp({
         card.style.setProperty("--signal-color", palette[index % palette.length]);
         card.open = signal.id === openId;
         cards.populate(card, signal, index, ["visible", "name", "sampleRate", "start", "end"]);
-        const visibility = card.querySelector(".visibility-toggle");
-        visibility.addEventListener("click", (event) => event.stopPropagation());
+        const visibilityToggle = card.querySelector(".visibility-toggle");
+        visibilityToggle?.addEventListener("click", (event) => event.stopPropagation());
         card.addEventListener("toggle", () => {
           if (card.open) closeOtherCards(card);
         });
@@ -114,7 +116,7 @@ export function createSignalListApp({
       const data = payload();
       elements.signalError.textContent = "";
       if (!computation.ready) return;
-      if (!signals.length) {
+      if (!signals.length && !computeWithoutSignals) {
         clearSignalResults();
         return;
       }

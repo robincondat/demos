@@ -1,7 +1,7 @@
 # Conventions des plateformes TDS
 
 Les plateformes sont accessibles dans `signaux/`, `fourier/`, `convolution/`,
-`correlation/`, `filtrage/`, `numerisation/` et `tfd/`. Le lancement local, les tests et la mise à jour des
+`correlation/`, `filtrage/`, `filtrage-reel/`, `numerisation/` et `tfd/`. Le lancement local, les tests et la mise à jour des
 assets sont décrits dans [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Signaux et WAV
@@ -48,6 +48,31 @@ propre fréquence d'échantillon, même lorsque les deux grilles diffèrent.
 Le curseur s'accroche à l'abscisse d'échantillon la plus proche parmi les séries
 originale et traitée affichées. Avec L=N et une fenêtre rectangulaire, seul
 le signal original est tracé.
+
+## Filtrage réel
+
+`filtrage-reel/` conçoit les RIF avec les sinc et combinaisons du TP8,
+fenêtrées par les fonctions symétriques de NumPy, sans renormalisation cachée.
+Le nombre de coefficients est impair ; le retard est (N−1)/(2fe).
+Le filtrage causal conserve les premiers échantillons de la convolution complète,
+sans compensation du retard. Les RII (Butterworth, Tchebychev I/II, elliptique)
+utilisent des sections du second ordre pour le calcul.
+La réponse fréquentielle du filtre n'est pas divisée par sa longueur.
+
+La page comprend le graphique du filtre et un composant commun aux deux tracés
+du signal d'entrée et du signal filtré. Les sections latérales fixes « Filtre »
+et « Signal » contiennent les cartes repliables de chaque élément créé.
+Aucun filtre n'est imposé au chargement ; sa suppression conserve le signal.
+La conception du filtre est disponible sans signal, avec sa propre fréquence
+d'échantillonnage. Lorsqu'un signal est défini, sa fréquence est utilisée aussi
+pour le filtre. Les repères du diagramme de gain sont des niveaux en dB ou des
+fréquences choisis par l'utilisateur, sans calcul automatique de fp, fs ou Δf.
+
+Les graphiques d'entrée et de sortie partagent le curseur, le zoom et la
+navigation. Un seul menu choisit leur vue temporelle/fréquentielle ; l'infobulle
+affiche les valeurs des deux signaux à l'abscisse survolée.
+Le calcul porte sur l'intervalle défini du signal, sans simulation temps réel.
+L'aperçu impulsionnel des RII est un extrait fini de leur réponse.
 
 ## Numérisation
 

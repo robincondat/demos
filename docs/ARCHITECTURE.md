@@ -20,6 +20,7 @@ tds/
   correlation/
   signaux/              # Création et superposition temporelle sans FFT
   filtrage/             # Filtres idéaux par masque RFFT/IRFFT
+  filtrage-reel/        # RIF/RII causaux : filtre, entrée et sortie
   numerisation/         # Ré-échantillonnage et quantification, comparaison avant/après
 tim/
   shared/

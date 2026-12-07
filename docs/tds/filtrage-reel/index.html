@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TDS — Filtrage numérique RIF / RII</title>
+    <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../shared/styles/base.css" />
+    <link rel="stylesheet" href="../../shared/styles/theme.css" />
+    <link rel="stylesheet" href="../../shared/styles/course-header.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css"
+    />
+    <link rel="stylesheet" href="./styles/filtrage-reel.css" />
+  </head>
+  <body>
+    <course-header
+      page-title="Filtrage numérique · RIF / RII"
+      course-code="TDS"
+      course-name="Traitement du signal"
+      instructor="Robin Condat"
+    ></course-header>
+    <main>
+      <div class="signal-layout">
+        <div class="charts-workspace">
+          <article class="chart-panel">
+            <div class="chart-heading">
+              <h2 id="firstTitle">Filtre</h2>
+              <div id="filterControls" class="plot-controls" hidden>
+                <button
+                  id="gainGuidesButton"
+                  class="secondary-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                >
+                  Repères</button
+                ><label id="idealControl"
+                  ><input id="showIdeal" type="checkbox" checked /> Idéal</label
+                ><select id="filterView" aria-label="Vue du filtre">
+                  <option value="impulse" selected>Réponse impulsionnelle</option>
+                  <option value="gain-linear">Gain (Linéaire)</option>
+                  <option value="gain-db">Gain (dB)</option>
+                  <option value="phase">Phase</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-stage" id="firstStage">
+              <canvas id="firstChart"></canvas
+              ><output id="firstTooltip" class="chart-tooltip" hidden></output>
+              <div class="chart-empty" id="firstEmpty">
+                Créez un filtre pour afficher sa réponse.
+              </div>
+            </div>
+          </article>
+          <article class="chart-panel signals-panel">
+            <div class="chart-heading">
+              <h2>Signaux</h2>
+              <select id="signalView" aria-label="Vue des deux signaux">
+                <option value="time">Temporel</option>
+                <option value="frequency">Fréquentiel</option>
+              </select>
+            </div>
+            <div class="signal-plot">
+              <h3 id="inputTitle" class="signal-plot-title input-label">
+                Signal d’entrée
+              </h3>
+              <div class="chart-stage" id="inputStage">
+                <canvas id="inputChart"></canvas
+                ><output
+                  id="inputTooltip"
+                  class="chart-tooltip"
+                  hidden
+                ></output>
+                <div class="chart-empty" id="inputEmpty">
+                  Créez un signal ou chargez un WAV.
+                </div>
+              </div>
+            </div>
+            <div class="signal-plot">
+              <h3 id="outputTitle" class="signal-plot-title output-label">
+                Signal filtré
+              </h3>
+              <div class="chart-stage" id="outputStage">
+                <canvas id="outputChart"></canvas
+                ><output
+                  id="outputTooltip"
+                  class="chart-tooltip"
+                  hidden
+                ></output>
+                <div class="chart-empty" id="outputEmpty">
+                  Définissez un filtre et un signal.
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+        <aside class="signal-workbench" aria-label="Filtre et signal">
+          <section class="workbench-section settings-section">
+            <div class="section-heading"><h2>Filtre</h2></div>
+            <button
+              id="createFilter"
+              type="button"
+              class="secondary-button create-filter"
+            >
+              Créer un filtre
+            </button>
+            <details id="filterSettings" class="signal-card filter-card" hidden>
+              <summary>
+                <i class="signal-color"></i
+                ><strong>h</strong>
+              </summary>
+              <div class="signal-card-content">
+                <div class="signal-card-heading">
+                  <strong id="filterSummary">Filtre passe-bas RIF</strong>
+                  <button
+                    id="removeFilter"
+                    class="remove-signal"
+                    type="button"
+                    aria-label="Supprimer le filtre"
+                  >
+                    ×
+                  </button>
+                </div>
+                <label class="field"
+                  ><span>Fréquence d’échantillonnage</span>
+                  <div class="input-unit">
+                    <input
+                      id="filterSampleRate"
+                      type="number"
+                      value="1000"
+                      min="0.001"
+                      step="1"
+                    /><span>Hz</span>
+                  </div></label
+                >
+                <fieldset class="filter-options family-options">
+                  <legend class="sr-only">Famille du filtre</legend>
+                  <label
+                    ><input
+                      type="radio"
+                      name="family"
+                      value="fir"
+                      checked
+                    /><span><b>RIF</b></span></label
+                  ><label
+                    ><input type="radio" name="family" value="iir" /><span
+                      ><b>RII</b></span
+                    ></label
+                  >
+                </fieldset>
+                <label class="field"
+                  ><span>Type</span
+                  ><select id="filterKind">
+                    <option value="lowpass">Passe-bas</option>
+                    <option value="highpass">Passe-haut</option>
+                    <option value="bandpass">Passe-bande</option>
+                    <option value="bandstop">Coupe-bande</option>
+                  </select></label
+                >
+                <label id="singleCutoff" class="field"
+                  ><span>Fréquence de coupure</span>
+                  <div class="input-unit">
+                    <input
+                      id="cutoff"
+                      type="number"
+                      value="50"
+                      min="0"
+                      step="any"
+                    /><span>Hz</span>
+                  </div></label
+                >
+                <div id="bandCutoffs" class="two-fields" hidden>
+                  <label class="field"
+                    ><span>Coupure basse</span>
+                    <div class="input-unit">
+                      <input
+                        id="low"
+                        type="number"
+                        value="50"
+                        min="0"
+                        step="any"
+                      /><span>Hz</span>
+                    </div></label
+                  ><label class="field"
+                    ><span>Coupure haute</span>
+                    <div class="input-unit">
+                      <input
+                        id="high"
+                        type="number"
+                        value="150"
+                        min="0"
+                        step="any"
+                      /><span>Hz</span>
+                    </div></label
+                  >
+                </div>
+                <div id="firSettings">
+                  <label class="field"
+                    ><span>Nombre de coefficients (impair)</span
+                    ><input
+                      id="taps"
+                      type="number"
+                      value="201"
+                      min="3"
+                      step="2" /></label
+                  ><label class="field"
+                    ><span>Fenêtre</span
+                    ><select id="windowKind">
+                      <option value="rectangular" selected>
+                        Rectangulaire
+                      </option>
+                      <option value="hann">Hann</option>
+                      <option value="hamming">Hamming</option>
+                      <option value="blackman">Blackman</option>
+                    </select></label
+                  >
+                </div>
+                <div id="iirSettings" hidden>
+                  <div class="two-fields">
+                    <label class="field"
+                      ><span>Prototype</span
+                      ><select id="prototype">
+                        <option value="butter">Butterworth</option>
+                        <option value="cheby1">Tchebychev I</option>
+                        <option value="cheby2">Tchebychev II</option>
+                        <option value="ellip">Elliptique</option>
+                      </select></label
+                    ><label class="field"
+                      ><span>Ordre</span
+                      ><input
+                        id="order"
+                        type="number"
+                        value="4"
+                        min="1"
+                        max="20"
+                        step="1"
+                    /></label>
+                  </div>
+                  <label id="rippleField" class="field" hidden
+                    ><span>Ondulation en bande passante</span>
+                    <div class="input-unit">
+                      <input
+                        id="ripple"
+                        type="number"
+                        value="1"
+                        min="0.01"
+                        step="0.1"
+                      /><span>dB</span>
+                    </div></label
+                  ><label id="attenuationField" class="field" hidden
+                    ><span>Atténuation en bande coupée</span>
+                    <div class="input-unit">
+                      <input
+                        id="attenuation"
+                        type="number"
+                        value="40"
+                        min="0.1"
+                        step="1"
+                      /><span>dB</span>
+                    </div></label
+                  >
+                </div>
+              </div>
+            </details>
+          </section>
+          <section class="workbench-section settings-section">
+            <div class="section-heading"><h2>Signal</h2></div>
+            <div id="signalList" class="signal-list"></div>
+            <div class="signal-actions">
+              <button id="createSignal" type="button" class="secondary-button">
+                Créer un signal</button
+              ><button id="loadWav" type="button" class="secondary-button">
+                Charger un signal WAV
+              </button>
+            </div>
+            <input
+              id="wavInput"
+              type="file"
+              accept=".wav,audio/wav,audio/x-wav"
+              hidden
+            />
+          </section>
+          <p id="signalError" class="validation" role="alert"></p>
+          <button
+            id="resetButton"
+            type="button"
+            class="secondary-button reset-button"
+          >
+            Réinitialiser
+          </button>
+        </aside>
+      </div>
+    </main>
+    <dialog id="gainGuidesDialog" aria-labelledby="gainGuidesTitle">
+      <div class="guides-heading">
+        <h2 id="gainGuidesTitle">Repères de lecture</h2>
+        <button id="closeGainGuides" type="button" aria-label="Fermer">
+          ×
+        </button>
+      </div>
+      <div id="gainGuidesList"></div>
+      <form id="addGainGuide" class="guide-add">
+        <label
+          >Repère<select id="guideAxis">
+            <option value="gain">Gain (dB)</option>
+            <option value="frequency">Fréquence (Hz)</option>
+          </select></label
+        ><label
+          >Valeur<input
+            id="guideValue"
+            type="number"
+            step="any"
+            value="-1"
+            required /></label
+        ><button type="submit" class="secondary-button">Ajouter</button>
+      </form>
+      <fieldset class="guide-range">
+        <legend>Plage verticale du gain (dB)</legend>
+        <label
+          >Minimum<input
+            id="gainMin"
+            type="number"
+            value="-100"
+            step="any" /></label
+        ><label
+          >Maximum<input id="gainMax" type="number" value="5" step="any"
+        /></label>
+      </fieldset>
+      <p id="guideError" class="validation" role="alert"></p>
+    </dialog>
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@14.8.1/lib/browser/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <script
+      type="module"
+      src="../../shared/components/course-header.js"
+    ></script>
+    <script type="module" src="./scripts/app.js"></script>
+  </body>
+</html>
