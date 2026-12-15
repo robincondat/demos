@@ -1,0 +1,291 @@
+[hidden] {
+  display: none !important;
+}
+#threshold {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#roiOverlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  max-height: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+#roiOverlay rect {
+  fill: none;
+}
+.roi-outline-halo {
+  stroke: white;
+  stroke-width: 5px;
+}
+.roi-outline {
+  stroke: #e33e50;
+  stroke-width: 2.5px;
+}
+.roi-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+.roi-actions .roi-upload {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 16px;
+}
+.visual-workspace,
+.workbench {
+  min-width: 0;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.canvas-stage {
+  height: clamp(280px, 52vh, 620px);
+  position: relative;
+}
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+}
+.panel-heading h2 {
+  white-space: nowrap;
+}
+.panel-heading select {
+  margin-left: auto;
+  width: auto;
+  max-width: 76%;
+  min-width: 0;
+  font-size: 0.8rem;
+}
+.workbench {
+  position: static;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 14px;
+  align-self: start;
+}
+select,
+.field input[type="number"] {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+}
+.view-toolbar {
+  margin-top: 0;
+}
+.view-toolbar .zoom-controls {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.view-toolbar .zoom-controls input[type="range"] {
+  grid-column: auto;
+}
+.workbench-section {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.workbench h2 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+}
+.two-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.field > span {
+  display: flex;
+  justify-content: space-between;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  margin: 12px 0;
+}
+.check input {
+  width: auto;
+}
+.roi-extraction {
+  margin-top: 12px;
+}
+.image-header-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+.image-header-tools select {
+  max-width: 100%;
+}
+.roi-upload {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+#resetButton {
+  width: 100%;
+}
+#busyDialog {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 26px;
+  color: var(--text);
+}
+#busyDialog h2 {
+  font-size: 1rem;
+}
+#busyDialog progress {
+  width: 260px;
+}
+dialog::backdrop {
+  background: #10233d55;
+}
+#error {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 20px;
+  background: #fff1f1;
+  color: #962222;
+  border: 1px solid #e8b2b2;
+  border-radius: 8px;
+  z-index: 20;
+  max-width: 90vw;
+}
+@media (max-width: 1050px) {
+  .workspace-layout {
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+  .comparison {
+    grid-template-columns: 1fr;
+  }
+  .canvas-stage {
+    height: 330px;
+  }
+}
+@media (max-width: 700px) {
+  .workspace-layout {
+    grid-template-columns: 1fr;
+  }
+  .image-header-tools {
+    flex-wrap: wrap;
+  }
+}
+
+.roi-extraction {
+  border: 1px solid #cbdced;
+  border-left: 4px solid #087ee6;
+  border-radius: 8px;
+  background: #f7f9fc;
+  overflow: hidden;
+}
+.roi-card-heading {
+  padding: 12px;
+  color: #075b9e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.extraction-content {
+  border-top: 1px solid var(--line);
+  padding: 0 10px 12px;
+}
+.remove-roi {
+  flex: 0 0 32px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.remove-roi:hover {
+  color: #c93f55;
+  border-color: #c93f55;
+}
+#roiFileName {
+  margin: 0;
+  padding: 0 12px 12px;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.roi-actions .roi-upload {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f5f8fc;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.roi-actions .roi-upload:hover {
+  background: #e8f3ff;
+  border-color: #087ee6;
+}
+.viewer-footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: white;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.viewer-information {
+  display: grid;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  min-height: 36px;
+}
+.viewer-information output {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.viewer-footer .view-toolbar {
+  padding: 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}

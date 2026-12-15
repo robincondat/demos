@@ -32,6 +32,7 @@ tim/
   morphologie/
   couleurs/
   histogrammes/
+  backprojection/       # Histogrammes H/S, ROI et segmentation de l’examen blanc
   resolution/           # Échantillonnage spatial et réduction des niveaux/couleurs
   coins/                # Harris, Shi-Tomasi, étapes et affinage subpixel
   medical/              # Galerie de coupes NIfTI, fenêtrage et segmentation du TP

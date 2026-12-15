@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TIM — Histogram backprojection</title>
+    <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../shared/styles/base.css" />
+    <link rel="stylesheet" href="../../shared/styles/theme.css" />
+    <link rel="stylesheet" href="../../shared/styles/course-header.css" />
+    <link rel="stylesheet" href="../shared/styles/image-viewer.css" />
+    <link rel="stylesheet" href="./styles/backprojection.css" />
+  </head>
+  <body>
+    <course-header
+      page-title="Histogram backprojection"
+      course-code="TIM"
+      course-name="Traitement d’Images"
+      instructor="Robin Condat"
+    ></course-header>
+    <main>
+      <template
+        data-tim-component="upload"
+        data-metadata="none"
+        data-download-label="Télécharger la vue de l’image"
+      ></template>
+      <div class="workspace-layout">
+        <div class="visual-workspace">
+          <section class="comparison">
+            <template data-tim-component="image-panel" data-kind="original"
+              ><template data-slot="heading"
+                ><h2>Image</h2>
+                <div class="image-header-tools">
+                  <select id="sourceView" aria-label="Visualisation de l’image">
+                    <optgroup label="Image">
+                      <option value="rgb">RGB</option>
+                      <option value="h">Canal H</option>
+                      <option value="s">Canal S</option>
+                      <option value="v">Canal V</option>
+                      <option value="histogram">Histogramme 2D · I</option>
+                    </optgroup>
+                    <optgroup label="Rétroprojection">
+                      <option value="R">Rapport R = M/I</option>
+                      <option value="B">Rétroprojection B</option>
+                    </optgroup>
+                    <optgroup label="Post-traitement">
+                      <option value="filtered">Filtrage elliptique</option>
+                      <option value="mask">Seuillage</option>
+                      <option value="selected">
+                        Pixels sélectionnés (RGB)
+                      </option>
+                    </optgroup>
+                  </select>
+                </div></template
+              ></template
+            >
+            <template
+              data-tim-component="image-panel"
+              data-kind="result"
+              data-empty="Chargez une ROI ou extrayez une zone de l’image."
+              ><template data-slot="heading"
+                ><h2>ROI</h2>
+                <div class="image-header-tools">
+                  <select id="roiView" aria-label="Visualisation de la ROI">
+                    <option value="rgb">RGB</option>
+                    <option value="h">Canal H</option>
+                    <option value="s">Canal S</option>
+                    <option value="v">Canal V</option>
+                    <option value="histogram">Histogramme 2D · M</option>
+                  </select>
+                </div></template
+              ></template
+            >
+          </section>
+        </div>
+        <aside class="workbench">
+          <section class="workbench-section">
+            <h2>Région d’intérêt</h2>
+            <div class="roi-actions">
+              <label class="secondary-button roi-upload" for="roiInput"
+                >Charger une ROI</label
+              ><input
+                id="roiInput"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,.pbm,.pgm,.ppm"
+                hidden
+              /><button
+                id="extractROI"
+                type="button"
+                class="secondary-button roi-upload"
+              >
+                Extraire de l’image
+              </button>
+            </div>
+            <div class="roi-extraction" id="roiCard" hidden>
+              <div class="roi-card-heading">
+                <strong id="roiTitle"></strong
+                ><button
+                  id="removeROI"
+                  type="button"
+                  class="remove-roi"
+                  aria-label="Supprimer la ROI"
+                >
+                  ×
+                </button>
+              </div>
+              <p id="roiFileName" hidden></p>
+              <div class="extraction-content" id="extractionFields" hidden>
+                <div class="two-fields">
+                  <label class="field"
+                    ><span>x</span
+                    ><input id="roiX" type="number" min="0" value="0" /></label
+                  ><label class="field"
+                    ><span>y</span
+                    ><input id="roiY" type="number" min="0" value="0"
+                  /></label>
+                  <label class="field"
+                    ><span>Largeur</span
+                    ><input
+                      id="roiWidth"
+                      type="number"
+                      min="1"
+                      value="100" /></label
+                  ><label class="field"
+                    ><span>Hauteur</span
+                    ><input id="roiHeight" type="number" min="1" value="100"
+                  /></label>
+                </div>
+                <p id="roiError" class="validation" role="alert" hidden></p>
+              </div>
+            </div>
+          </section>
+          <section class="workbench-section">
+            <h2>Segmentation</h2>
+            <label class="field"
+              ><span
+                >Seuil de binarisation
+                <output id="thresholdValue">50</output></span
+              ><input id="threshold" type="range" min="0" max="255" value="50"
+            /></label>
+          </section>
+          <button id="resetButton" type="button" class="secondary-button">
+            Réinitialiser les paramètres
+          </button>
+        </aside>
+      </div>
+    </main>
+    <dialog id="busyDialog" aria-labelledby="busyTitle">
+      <h2 id="busyTitle">Calcul en cours…</h2>
+      <progress aria-label="Traitement en cours"></progress>
+    </dialog>
+    <p id="error" role="alert" hidden></p>
+    <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
+    <script
+      type="module"
+      src="../../shared/components/course-header.js"
+    ></script>
+    <script type="module" src="./scripts/app.js"></script>
+  </body>
+</html>
