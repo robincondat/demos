@@ -1,0 +1,12 @@
+@import url("../shared/styles/platform-home.css");
+:root {
+  --course-accent: #168665;
+  --course-icon: #168665;
+  --course-soft: #e5f5ee;
+  --course-tile: #f5fbf8;
+}
+course-header.course-header {
+  --header-background: #168665;
+  --header-border: #0f7256;
+  box-shadow: 0 4px 16px #0f72562b;
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TIM — Accès aux plateformes</title>
+    <link rel="icon" type="image/svg+xml" href="./shared/favicon.svg">
+    <link rel="stylesheet" href="../shared/styles/course-header.css">
+    <link rel="stylesheet" href="./home.css">
+  </head>
+  <body>
+    <course-header page-title="Plateformes TIM" course-code="TIM" course-name="Traitement d’Images" instructor="Robin Condat"></course-header>
+    <main>
+      <h2>Accès aux plateformes</h2>
+      <nav aria-label="Plateformes dans l’ordre des TDM">
+        <ol class="platform-list">
+          <li><a href="./resolution/"><svg class="platform-icon" viewBox="0 0 100 80" aria-hidden="true"><g fill="currentColor" stroke="none"><rect x="12" y="12" width="13" height="13" rx="2" opacity=".25"/><rect x="29" y="12" width="13" height="13" rx="2" opacity=".5"/><rect x="46" y="12" width="13" height="13" rx="2"/><rect x="12" y="29" width="13" height="13" rx="2" opacity=".5"/><rect x="29" y="29" width="30" height="30" rx="3" opacity=".8"/><rect x="12" y="46" width="13" height="13" rx="2"/><rect x="65" y="29" width="22" height="30" rx="3" opacity=".35"/></g><path d="M65 16h22M76 5l11 11-11 11"/></svg><span>Échantillonnage / quantification</span></a></li>
+          <li><a href="./histogrammes/"><svg class="platform-icon" viewBox="0 0 100 80" aria-hidden="true"><path d="M12 64h78M12 64V12" opacity=".35"/><path d="M14 60c8 0 8-17 16-17s8 13 14 13 8-39 18-39 9 31 16 31 7 11 12 11"/><path d="M14 60c8 0 8-17 16-17s8 13 14 13 8-39 18-39 9 31 16 31 7 11 12 11v5H14Z" fill="currentColor" stroke="none" opacity=".12"/></svg><span>Histogrammes</span></a></li>
+          <li><a href="./filtrage/"><svg class="platform-icon" viewBox="0 0 100 80" aria-hidden="true"><rect x="18" y="9" width="64" height="62" rx="7" opacity=".45"/><path d="M39 10v60M61 10v60M19 30h62M19 50h62" opacity=".3"/><rect x="40" y="31" width="20" height="18" rx="2" fill="currentColor" stroke="none"/><path d="M26 20h5M69 60h5"/></svg><span>Filtrage</span></a></li>
+          <li><a href="./contours/"><svg class="platform-icon" viewBox="0 0 100 80" aria-hidden="true"><path d="m18 54 7-30 27-12 30 18-5 30-29 9Z" fill="currentColor" fill-opacity=".08" opacity=".35"/><path d="m28 50 6-20 18-8 20 12-5 20-19 5Z"/><path d="m18 54 7-30 27-12 30 18" stroke-dasharray="3 6"/></svg><span>Détection de contours</span></a></li>
+          <li><a href="./morphologie/"><svg class="platform-icon" viewBox="0 0 100 80" aria-hidden="true"><path d="M18 28h20V10h24v18h20v24H62v18H38V52H18Z" fill="currentColor" stroke="none" opacity=".15"/><path d="M29 32h14V20h14v12h14v16H57v12H43V48H29Z"/><circle cx="50" cy="40" r="4" fill="currentColor" stroke="none"/></svg><span>Morphologie mathématique</span></a></li>
+          <li><a href="./couleurs/"><svg class="platform-icon" viewBox="0 0 100 80" aria-hidden="true"><circle cx="39" cy="30" r="23" fill="#147ce5" stroke="none" opacity=".8"/><circle cx="61" cy="30" r="23" fill="#3ebca6" stroke="none" opacity=".75"/><circle cx="50" cy="50" r="23" fill="#a18fe9" stroke="none" opacity=".8"/><circle cx="50" cy="37" r="7" fill="white" stroke="none" opacity=".85"/></svg><span>Couleurs</span></a></li>
+          <li><a href="./coins/"><svg class="platform-icon" viewBox="0 0 100 80" aria-hidden="true"><path d="M24 55V21h50v34Z" opacity=".35"/><path d="M24 33V21h12M62 21h12v12M74 43v12H62M36 55H24V43"/><g fill="white"><circle cx="24" cy="21" r="4"/><circle cx="74" cy="21" r="4"/><circle cx="24" cy="55" r="4"/><circle cx="74" cy="55" r="4"/></g></svg><span>Détection de coins</span></a></li>
+          <li><a href="./backprojection/"><svg class="platform-icon" viewBox="0 0 100 80" aria-hidden="true"><rect x="12" y="12" width="76" height="56" rx="6" opacity=".3"/><path d="m18 59 20-21 13 11 17-28 14 38" opacity=".5"/><rect x="53" y="17" width="24" height="29" rx="3" fill="currentColor" fill-opacity=".12"/><path d="M25 25h10M30 20v10M70 55h10M75 50v10"/></svg><span>Histogram Backprojection</span></a></li>
+        </ol>
+      </nav>
+    </main>
+    <script type="module" src="../shared/components/course-header.js"></script>
+    <script type="module" src="./shared/scripts/home-navigation.js"></script>
+  </body>
+</html>

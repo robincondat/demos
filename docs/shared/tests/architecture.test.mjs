@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../../', import.meta.url);
-for (const platform of ['tds/fourier', 'tds/tfd', 'tds/convolution', 'tds/correlation', 'tds/signaux', 'tds/filtrage', 'tds/filtrage-reel', 'tds/numerisation', 'tim/contours', 'tim/filtrage', 'tim/morphologie', 'tim/couleurs', 'tim/histogrammes', 'tim/backprojection', 'tim/resolution', 'tim/coins', 'tim/medical', 'tim/empreintes', 'auto/premier-ordre']) {
+for (const platform of ['tds', 'tds/fourier', 'tds/tfd', 'tds/convolution', 'tds/correlation', 'tds/signaux', 'tds/filtrage', 'tds/filtrage-reel', 'tds/numerisation', 'tim', 'tim/contours', 'tim/filtrage', 'tim/morphologie', 'tim/couleurs', 'tim/histogrammes', 'tim/backprojection', 'tim/resolution', 'tim/coins', 'tim/medical', 'tim/empreintes', 'auto/premier-ordre']) {
   test(`${platform}: local assets and dependencies resolve`, async () => {
     const visited = new Set();
     async function visit(url) {
+      if (url.pathname.endsWith('/')) url = new URL('index.html', url);
       url.search = '';
       url.hash = '';
       if (visited.has(url.href)) return;

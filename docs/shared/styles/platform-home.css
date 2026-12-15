@@ -1,0 +1,120 @@
+:root {
+  color-scheme: light;
+  --color-primary: var(--course-accent, #087ee6);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  color: #122b49;
+  background: #f4f7fb;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  width: min(1600px, calc(100% - 36px));
+  margin: 26px auto;
+}
+h2 {
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: #526a84;
+  margin: 0 0 16px;
+}
+.platform-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.platform-list li {
+  min-width: 0;
+}
+.platform-list a {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 20px;
+  min-height: 210px;
+  height: 100%;
+  padding: 26px 20px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 600;
+  background: linear-gradient(180deg, var(--course-tile, #f8fbff) 0%, #fff 80%);
+  border: 1px solid #d5e0ec;
+  border-radius: 12px;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 2px 6px #173a6010;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.platform-list a > span {
+  grid-row: 2;
+  align-self: center;
+}
+.platform-list a:hover {
+  background: var(--course-soft, #edf6ff);
+  border-color: var(--course-accent, #087ee6);
+  box-shadow: 0 6px 16px #173a6018;
+  transform: translateY(-2px);
+}
+.platform-list a:focus-visible {
+  outline: 3px solid var(--course-accent, #087ee6);
+  outline-offset: 3px;
+}
+.platform-icon {
+  width: 110px;
+  height: 88px;
+  color: var(--course-icon, #1878ce);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 560px) {
+  main {
+    width: calc(100% - 20px);
+  }
+}
+@media (max-width: 950px) {
+  .platform-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 490px) {
+  main {
+    margin-top: 22px;
+  }
+  .platform-list {
+    gap: 10px;
+  }
+  .platform-list a {
+    min-height: 145px;
+    gap: 16px 8px;
+    padding: 16px;
+    font-size: 0.85rem;
+  }
+  .platform-icon {
+    width: 85px;
+    height: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .platform-list a {
+    transition: none;
+  }
+  .platform-list a:hover {
+    transform: none;
+  }
+}

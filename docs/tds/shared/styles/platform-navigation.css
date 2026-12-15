@@ -1,0 +1,6 @@
+@import url("../../../shared/styles/platform-navigation.css");
+:root {
+  --course-accent: #168665;
+  --course-soft: #e5f5ee;
+  --course-border: #b0dbca;
+}

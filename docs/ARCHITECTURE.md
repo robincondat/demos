@@ -3,12 +3,20 @@
 Le projet reste un site statique, servi depuis `docs/`. Les URL des plateformes
 (`tds/fourier/`, `tim/couleurs/`, etc.) restent stables.
 
+Les menus burger TIM et TDS sont activés uniquement par le parcours depuis
+l’accueil ou un autre menu de la même matière. `shared/scripts/navigation-context.js` transmet un contexte
+à usage unique via `sessionStorage` (destination vérifiée, expiration de 30 s),
+puis le conserve dans `history.state` pour le rafraîchissement et les retours.
+Les URL restent sans paramètre ; chaque matière possède son propre contexte.
+
 ```text
 shared/                 # Commun à plusieurs matières
-  components/           # Header de cours
-  styles/               # Base, thème et header
+  components/           # Header de cours et menu burger des plateformes
+  styles/               # Base, thème, header, accueil et navigation
   tests/                # Vérifications transversales
 tds/
+  index.html            # Menu des huit plateformes TDS dans l’ordre des TDM
+  home.css              # Thème vert de l’accueil, mise en page partagée avec TIM
   shared/
     scripts/            # Signaux, courbes Canvas, runtime worker et lecture WAV
     compute/            # Évaluation, FFT et convolution réutilisables (Python)
@@ -23,9 +31,11 @@ tds/
   filtrage-reel/        # RIF/RII causaux : filtre, entrée et sortie
   numerisation/         # Ré-échantillonnage et quantification, comparaison avant/après
 tim/
+  index.html            # Menu des plateformes dans l’ordre des TDM, hors Médical et Empreintes
+  home.css              # Présentation de l’accueil
   shared/
     compute/            # Modèle des images scientifiques et adaptations de buffers
-    scripts/            # Chargement d'images, navigation et analyse
+    scripts/            # Chargement d'images, navigation, menu des plateformes et analyse
     styles/             # Visualiseurs d'images
   contours/
   filtrage/

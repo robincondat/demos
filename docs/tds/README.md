@@ -1,5 +1,10 @@
 # Conventions des plateformes TDS
 
+L’accueil `tds/` présente les plateformes dans l’ordre des TDM. Le menu burger
+est activé par ce parcours et transmis sans paramètre d’URL ; un accès direct
+à une plateforme reste sans menu. Son composant et sa mise en page sont partagés
+avec TIM, avec un catalogue et un contexte propres à TDS.
+
 Les plateformes sont accessibles dans `signaux/`, `fourier/`, `convolution/`,
 `correlation/`, `filtrage/`, `filtrage-reel/`, `numerisation/` et `tfd/`. Le lancement local, les tests et la mise à jour des
 assets sont décrits dans [ARCHITECTURE.md](../ARCHITECTURE.md).

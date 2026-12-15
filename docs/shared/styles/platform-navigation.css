@@ -1,0 +1,164 @@
+.has-platform-menu.course-header {
+  grid-template-columns: 280px minmax(0, 1fr) 280px;
+}
+.has-platform-menu.course-header h1 {
+  justify-self: stretch;
+  align-self: center;
+  text-align: center;
+  margin: 0;
+}
+.has-platform-menu .course-identity {
+  position: relative;
+  padding-left: 66px;
+}
+.platform-menu-button {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border: 1px solid #ffffff65;
+  border-radius: 7px;
+  background: #ffffff10;
+  color: white;
+  cursor: pointer;
+}
+.platform-menu-button:hover {
+  background: #ffffff28;
+}
+.platform-menu-button svg,
+.platform-home-link svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+dialog.platform-navigation {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(360px, 90vw);
+  max-width: 90vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid #d5e0ec;
+  border-radius: 0;
+  background: #fff;
+  color: #122b49;
+  box-shadow: 12px 0 45px #142b4929;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  overflow: auto;
+}
+dialog.platform-navigation::backdrop {
+  background: #10233d66;
+}
+.platform-navigation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border-bottom: 1px solid #dce5ef;
+  background: #f5f9fe;
+}
+.platform-navigation-heading h2 {
+  margin: 0;
+  color: #122b49;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.platform-menu-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #d5e0ec;
+  border-radius: 6px;
+  background: white;
+  color: #60738b;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.platform-menu-close:hover {
+  background: var(--course-soft, var(--course-soft, #e5f2ff));
+  color: var(--course-accent, var(--course-accent, #087ee6));
+}
+.platform-navigation nav {
+  padding: 16px 12px;
+}
+.platform-navigation a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #243f5c;
+  text-decoration: none;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.platform-navigation a:hover {
+  background: var(--course-soft, var(--course-soft, #e5f2ff));
+  color: var(--course-accent, var(--course-accent, #087ee6));
+}
+.platform-navigation .platform-home-link {
+  color: var(--course-accent, var(--course-accent, #087ee6));
+  font-weight: 650;
+  margin-bottom: 14px;
+  background: #f4f8fc;
+  border-color: #e1eaf3;
+}
+.platform-links {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.platform-navigation a[aria-current="page"] {
+  background: var(--course-soft, #e5f2ff);
+  border-color: var(--course-border, #b6d7f6);
+  color: var(--course-accent, var(--course-accent, #087ee6));
+  font-weight: 700;
+}
+.platform-menu-button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.platform-navigation a:focus-visible,
+.platform-menu-close:focus-visible {
+  outline: 3px solid var(--course-accent, #087ee6);
+  outline-offset: 2px;
+}
+@media (min-width: 561px) and (max-width: 850px) {
+  .has-platform-menu.course-header {
+    grid-template-columns: 220px minmax(0, 1fr) 220px;
+  }
+}
+@media (max-width: 560px) {
+  .has-platform-menu.course-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .has-platform-menu .course-identity {
+    padding-left: 59px;
+  }
+  .platform-menu-button {
+    left: 12px;
+    width: 34px;
+    height: 34px;
+  }
+}
